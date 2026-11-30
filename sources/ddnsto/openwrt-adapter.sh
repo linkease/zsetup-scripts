@@ -195,18 +195,67 @@ ddnsto_openwrt_paths() {
     service_path=${DDNSTO_SERVICE_PATH:-/etc/init.d/ddnsto}
 }
 
+# Only bounded metadata, never command output, configuration bytes or Token.
+ddnsto_ow_protection_failure() (
+    check=$1 path=$2 probe_exit=$3 observed=${4:-unknown}
+    case "$path" in ''|*[!a-zA-Z0-9_./-]*) path=redacted ;; esac
+    [ "${#path}" -le 192 ] || path=redacted
+    case "$observed" in ''|*[!0-9]*) observed=unknown ;; esac
+    [ "${#observed}" -le 16 ] || observed=unknown
+    pm=${package_manager:-unknown}
+    case "$pm" in opkg|apk) ;; *) pm=unknown ;; esac
+    metadata=ls
+    if command -v stat >/dev/null 2>&1; then metadata=stat; fi
+    detail="openwrt_protection check=$check path=$path probe_exit=$probe_exit observed=$observed package_manager=$pm metadata=$metadata"
+    printf 'DDNSTO: %s\n' "$detail" >&2
+    if [ -n "${DDNSTO_FLOW_DIR:-}" ]; then
+        printf '%s\n' "$detail" >> "$DDNSTO_FLOW_DIR/events.log" || :
+        printf '%s\n' "$detail" > "$DDNSTO_FLOW_DIR/protection" || :
+    fi
+)
+
 ddnsto_openwrt_protected() {
     for ow_target in "$binary" "$config" "$service_path"; do
-        ddnsto_ow_safe_path "$ow_target" || return 2
-        ddnsto_bootstrap_safe_ancestors "${ow_target%/*}" || return 12
-        [ -f "$ow_target" ] && [ "$(ddnsto_stat -c %u "$ow_target")" = "$(id -u)" ] || return 2
-        ow_mode=$(ddnsto_stat -c %a "$ow_target") || return 12
-        [ "$((0$ow_mode & 0022))" = 0 ] || return 12
-        ddnsto_ow_owned "$ow_target" || return 2
+        ddnsto_ow_safe_path "$ow_target" || { ddnsto_ow_protection_failure path "$ow_target" "$?"; return 2; }
+        ddnsto_bootstrap_safe_ancestors "${ow_target%/*}" || { ddnsto_ow_protection_failure ancestors "${ow_target%/*}" "$?"; return 12; }
+        [ -f "$ow_target" ] || { ddnsto_ow_protection_failure file_type "$ow_target" "$?"; return 2; }
+        ow_uid=$(ddnsto_stat -c %u "$ow_target") || { ddnsto_ow_protection_failure owner_read "$ow_target" "$?"; return 2; }
+        [ "$ow_uid" = "$(id -u)" ] || { ddnsto_ow_protection_failure owner "$ow_target" "$?" "$ow_uid"; return 2; }
+        ow_mode=$(ddnsto_stat -c %a "$ow_target") || { ddnsto_ow_protection_failure mode_read "$ow_target" "$?"; return 12; }
+        [ "$((0$ow_mode & 0022))" = 0 ] || { ddnsto_ow_protection_failure mode "$ow_target" "$?" "$ow_mode"; return 12; }
+        ddnsto_ow_owned "$ow_target" || { ddnsto_ow_protection_failure package_owner "$ow_target" "$?"; return 2; }
     done
+    ow_bytes=$(wc -c < "$config") || { ddnsto_ow_protection_failure config_size_read "$config" "$?"; return 12; }
+    [ "$ow_bytes" -le 16384 ] || { ddnsto_ow_protection_failure config_size "$config" "$?" "$ow_bytes"; return 11; }
+}
+
+# A package-manager uninstall can leave only its conffile, without our marker.
+# Explicit account agreement is mandatory; revalidate under the install lease
+# and again immediately before the existing backup/package/restore transaction.
+ddnsto_ow_reinstall_config() (
+    [ "${DDNSTO_ENSURE_ACTIVE:-0}" = 1 ] && [ -n "${ENSURE_TOKEN:-}" ] || return 2
+    ow_packages=$(ddnsto_ow_packages) || return 2
+    ! ddnsto_ow_has_package ddnsto || return 2
+    for ow_missing in "$binary" "$service_path"; do
+        ddnsto_ow_safe_path "$ow_missing" && [ ! -e "$ow_missing" ] && [ ! -L "$ow_missing" ] || return 2
+    done
+    ddnsto_ow_safe_path "$config" && [ -f "$config" ] &&
+        ddnsto_bootstrap_safe_ancestors "${config%/*}" &&
+        [ "$(ddnsto_stat -c %u "$config")" = "$(id -u)" ] || {
+        ddnsto_flow_error E_OWNERSHIP '保留配置的路径或所有者不安全' '保留原文件，未执行重装'; return 2;
+    }
+    ow_mode=$(ddnsto_stat -c %a "$config") || return 12
+    [ "$((0$ow_mode & 0022))" = 0 ] || {
+        ddnsto_flow_error E_OWNERSHIP '保留配置允许其他用户写入' '保留原文件，未执行重装'; return 2;
+    }
     ow_bytes=$(wc -c < "$config") || return 12
     [ "$ow_bytes" -le 16384 ] || return 11
-}
+    ow_marker=${config%/*}/.uninstalled-openwrt-v1
+    if [ -e "$ow_marker" ] || [ -L "$ow_marker" ]; then
+        ddnsto_openwrt_retained_state_valid || return 2
+    fi
+    ddnsto_ensure_ow_config_account
+)
 
 ddnsto_openwrt_preflight() {
     ddnsto_openwrt_paths
@@ -223,6 +272,11 @@ ddnsto_openwrt_preflight() {
         ddnsto_error 'DDNSTO package already registered; use update or configure'; return 2
     fi
     if [ -e "$config" ] || [ -L "$config" ]; then
+        if [ "${DDNSTO_ENSURE_ACTIVE:-0}" = 1 ]; then
+            ddnsto_ow_reinstall_config || return $?
+            DDNSTO_OW_RETAINED=2
+            return 0
+        fi
         ddnsto_openwrt_retained_state_valid && [ -z "$TOKEN" ] || {
             ddnsto_error 'existing OpenWrt configuration: use update or configure; automatic rebinding refused'; return 2;
         }
@@ -259,15 +313,21 @@ ddnsto_openwrt_local() {
 ddnsto_openwrt_apply() {
     ddnsto_openwrt_paths
     if [ -e "$config" ] || [ -L "$config" ]; then
-        [ "${ACTION:-install}" = update ] || [ "${DDNSTO_OW_RETAINED:-0}" = 1 ] || {
+        [ "${ACTION:-install}" = update ] || [ "${DDNSTO_OW_RETAINED:-0}" = 1 ] || [ "${DDNSTO_OW_RETAINED:-0}" = 2 ] || {
             ddnsto_error 'existing OpenWrt configuration: use update or configure; automatic rebinding refused'; return 2;
         }
-        if [ "${DDNSTO_OW_RETAINED:-0}" = 1 ]; then
+        if [ "${DDNSTO_OW_RETAINED:-0}" = 2 ]; then
+            ddnsto_ow_reinstall_config || return $?
+        elif [ "${DDNSTO_OW_RETAINED:-0}" = 1 ]; then
             ddnsto_openwrt_retained_state_valid || return 2
         else ddnsto_openwrt_protected || return 2; fi
         ddnsto_openwrt_with_retained_config ddnsto_openwrt_apply_packages || return $?
         ddnsto_openwrt_resume_config || return $?
         if [ "${DDNSTO_OW_RETAINED:-0}" = 1 ]; then
+            ddnsto_openwrt_retained_state_valid || return 2
+            rm -f "${config%/*}/.uninstalled-openwrt-v1" || return 12
+        fi
+        if [ "${DDNSTO_OW_RETAINED:-0}" = 2 ] && [ -f "${config%/*}/.uninstalled-openwrt-v1" ]; then
             ddnsto_openwrt_retained_state_valid || return 2
             rm -f "${config%/*}/.uninstalled-openwrt-v1" || return 12
         fi

@@ -3,6 +3,10 @@ ddnsto_ensure_ow_account() {
     ddnsto_openwrt_protected || {
         ddnsto_flow_error E_OWNERSHIP '现有路由器安装文件归属不明或权限不安全' '请检查包管理器记录及配置权限；不会覆盖'; return 2;
     }
+    ddnsto_ensure_ow_config_account
+}
+
+ddnsto_ensure_ow_config_account() {
     ensure_pending=$(uci -c "${config%/*}" -q changes ddnsto 2>/dev/null) && [ -z "$ensure_pending" ] || {
         ddnsto_flow_error E_CONFIG '存在尚未提交的 UCI 修改，无法安全处理' '请在路由器管理界面保存或撤销修改后重试'; return 2;
     }
@@ -101,6 +105,23 @@ ddnsto_ensure_ow_start() {
     ddnsto_ensure_ow_running || return 13
 }
 
+# Package preparation exports a transaction-scoped TMPDIR. Cleanup removes
+# that directory; restore the caller's value before any later opkg/UCI probe.
+# Keep the existing coordinator in this shell (including its signal handling).
+ddnsto_ensure_ow_install() {
+    ensure_ow_tmp_set=${TMPDIR+x}
+    ensure_ow_tmp_value=${TMPDIR-}
+    ensure_ow_install_rc=0
+    ddnsto_install "$@" || ensure_ow_install_rc=$?
+    if [ "$ensure_ow_tmp_set" = x ]; then
+        TMPDIR=$ensure_ow_tmp_value; export TMPDIR
+    else
+        unset TMPDIR
+    fi
+    unset ensure_ow_tmp_set ensure_ow_tmp_value
+    return "$ensure_ow_install_rc"
+}
+
 ddnsto_ensure_openwrt() {
     case "$arch:$package_manager" in
         x86_64:opkg|aarch64:opkg|armv7:opkg|mipsel:opkg|x86_64:apk|aarch64:apk|armv7:apk|mipsel:apk) ;;
@@ -120,18 +141,21 @@ ddnsto_ensure_openwrt() {
             ddnsto_flow_error E_VERSION '无法识别当前路由器客户端版本' '请检查包管理器记录；不会强制覆盖'; return 2;
         }
     else
-        for ensure_path in "$config" "$binary" "$service_path"; do
+        for ensure_path in "$binary" "$service_path"; do
             [ ! -e "$ensure_path" ] && [ ! -L "$ensure_path" ] || {
                 ddnsto_flow_error E_OWNERSHIP '发现未归属的历史安装或配置' '请先确认原安装来源；不会自动覆盖'; return 2;
             }
         done
+        if [ -e "$config" ] || [ -L "$config" ]; then
+            ddnsto_ow_reinstall_config || return $?
+        fi
     fi
     ddnsto_ensure_decision "$ensure_current" "$(ddnsto_pinned_version standard)" || return $?
     if [ "$ENSURE_ACTION" != start ]; then
         ddnsto_flow_note installing
         if [ "$ENSURE_ACTION" = install ]; then
-            ddnsto_install --action install --token "$ENSURE_TOKEN" || return $?
-        else ddnsto_install --action update || return $?; fi
+            ddnsto_ensure_ow_install --action install --token "$ENSURE_TOKEN" || return $?
+        else ddnsto_ensure_ow_install --action update || return $?; fi
     fi
     ddnsto_flow_note installed
     ddnsto_machine_locked ddnsto_ensure_ow_start || return $?

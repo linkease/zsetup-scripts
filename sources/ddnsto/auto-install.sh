@@ -92,7 +92,12 @@ ddnsto_flow_finish() {
             { IFS= read -r flow_code; IFS= read -r flow_reason; IFS= read -r flow_next; } < "$DDNSTO_FLOW_DIR/reason"
         fi
         printf 'DDNSTO [%s]：%s\n' "$flow_code" "$flow_reason" >&2
-        case "$flow_state" in installed|starting) printf '%s\n' '当前状态：安装成功，启动失败；配置保留，请检查服务日志。' >&2 ;;
+        if [ -f "$DDNSTO_FLOW_DIR/protection" ]; then
+            IFS= read -r flow_protection < "$DDNSTO_FLOW_DIR/protection" || flow_protection=
+            printf '检查详情：%s\n' "$flow_protection" >&2
+        fi
+        case "$flow_state" in installed) printf '%s\n' '当前状态：安装成功，尚未确认启动；请检查上方原因，配置保留。' >&2 ;;
+            starting) printf '%s\n' '当前状态：安装成功，启动失败；配置保留，请检查服务日志。' >&2 ;;
             installing) printf '%s\n' '当前状态：安装未完成；恢复已由平台执行器尝试，需检查残留状态。' >&2 ;;
             *) printf '%s\n' '当前状态：未确认安装完成；未自动换绑或卸载。' >&2 ;; esac
         printf '下一步：%s\n' "$flow_next" >&2

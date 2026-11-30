@@ -6,300 +6,300 @@
       "os": "centos",
       "package_manager": "*",
       "arch": "aarch64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "centos",
       "package_manager": "*",
       "arch": "x86_64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "debian",
       "package_manager": "*",
       "arch": "aarch64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "debian",
       "package_manager": "*",
       "arch": "x86_64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "linux",
       "package_manager": "*",
       "arch": "aarch64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "linux",
       "package_manager": "*",
       "arch": "x86_64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "macos",
       "package_manager": "*",
       "arch": "aarch64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "macos",
       "package_manager": "*",
       "arch": "x86_64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "openwrt",
       "package_manager": "apk",
       "arch": "aarch64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "openwrt",
       "package_manager": "apk",
       "arch": "armv7",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "openwrt",
       "package_manager": "apk",
       "arch": "mipsel",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "openwrt",
       "package_manager": "apk",
       "arch": "x86_64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "openwrt",
       "package_manager": "opkg",
       "arch": "aarch64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "openwrt",
       "package_manager": "opkg",
       "arch": "armv7",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "openwrt",
       "package_manager": "opkg",
       "arch": "mipsel",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "openwrt",
       "package_manager": "opkg",
       "arch": "x86_64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "rhel",
       "package_manager": "*",
       "arch": "aarch64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "rhel",
       "package_manager": "*",
       "arch": "x86_64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "ubuntu",
       "package_manager": "*",
       "arch": "aarch64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     },
     {
       "application": "ddnsto",
       "os": "ubuntu",
       "package_manager": "*",
       "arch": "x86_64",
-      "sha256": "469095b39c03c5b6a30dad32f4113146fad65e30b5861fd7536be4c5488a96a6",
+      "sha256": "1f1335f304c19a138b180a8232fc54034984dfc018f9cfafb6938b4f31b3385c",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.5/install.sh"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.3.8/install.sh"
     }
   ]
 }
