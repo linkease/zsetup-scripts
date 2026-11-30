@@ -96,6 +96,11 @@ python3 -B tests/apps/ddnsto/internal/agent_guide_test.py
 先上传新的不可变脚本并经 HTTPS 读回校验，再原子切换本次授权的可变清单。
 仅当入口本身变更时更新入口；保留其他应用、正式环境和历史不可变文件。
 
+DDNSTO 独立测试候选使用 `package-ddnsto-test.py` 准备；部署不可变候选后执行
+`scripts/promote-ddnsto-test.py` 校验并激活固定入口 `/ddnsto-test/install.sh`，再经 HTTPS 读回。
+具体参数、首次路由与回滚步骤见 [固定测试入口](ddnsto-install-deployment.md#2026-11-30固定测试入口)。
+不能仅上传新候选而忘记切换入口；固定入口仍绑定单一候选内部资源，不随未发布 Git 提交变化。
+
 用用户实际复制的命令验收，而不只运行本地脚本。受影响平台至少记录：
 
 | 场景 | 必须确认 |
@@ -138,4 +143,4 @@ python3 -B tests/apps/ddnsto/internal/agent_guide_test.py
 构建检查摘要一致性，人工审核与上线授权仍独立进行。Windows 用户入口为 `install.ps1`，
 不是 `source/` 中的模板；原生 apps 索引范围保持不变。
 
-先暂存不可变版本实现，再激活标准入口及配置，最后更新控制台。业务环境参数不改变脚本下载源；候选脚本测试分发暂未实施。完整边界和发布命令见 [部署模型](ddnsto-install-deployment.md)，本次证据见 [发布记录](verification/2026-11-20-ddnsto-release-install-domain.md)。运维交接在工作区 `ddnsto-meta/09-playbooks-SOP/DDNSTO一键安装-正式部署说明.md`。本轮仅本地修改，不代表上线。
+先暂存不可变版本实现，再激活标准入口及配置，最后更新控制台。业务环境参数不改变脚本下载源。候选测试分发及固定入口已另行实现，见 [部署模型](ddnsto-install-deployment.md) 首节；不改变正式发布流程。此前安装域名方案证据见 [发布记录](verification/2026-11-20-ddnsto-release-install-domain.md)。运维交接在工作区 `ddnsto-meta/09-playbooks-SOP/DDNSTO一键安装-正式部署说明.md`。

@@ -1,5 +1,53 @@
 # DDNSTO 安装域名、业务环境与发布边界
 
+## 2026-11-30：固定测试入口
+
+测试控制台折叠模块固定使用：
+
+```sh
+curl -fsSL https://web.toany.net/ddnsto-test/install.sh | sh -s -- --token 'YOUR_TOKEN'
+```
+
+Token 来自当前登录账号，不写死示例账号。正式安装区域在所有构建中仍显示
+`https://run.ddnsto.com/install.sh`，只有显式选择测试业务才添加 `--env test`。
+测试模块仅 development/staging 可见；Windows CLI 和 AI 正式入口不随本次改动切换。
+
+固定地址直接返回已经发布的小入口字节，不是另一个下载器；入口内索引/资源仍固定到
+`ddnsto-candidates/UNIQUE_ID/`。无需重定向、无需每次重新加载 nginx，进行中的安装也不混用候选。
+“最新”指最后一次明确激活且下载校验通过的测试候选，不是 Git HEAD，也不是已完成所有真机验收的承诺。
+
+### 每次测试发布 / 回滚
+
+1. 使用下节 `package-ddnsto-test.py` 生成唯一候选目录，按既有 SSH/rsync 流程上传到
+   `/home/ddnsto/installer-candidates/.UNIQUE_ID-upload/`；校验 `SHA256SUMS`，确认最终目录不存在后
+   原子重命名为 `/home/ddnsto/installer-candidates/UNIQUE_ID/`。不覆盖历史目录。
+2. 把本仓库 `scripts/promote-ddnsto-test.py` 同步到测试主机上的维护目录。
+   读取 `/home/ddnsto/installer-test/install.sh` 当前 SHA-256；首次不存在时用 `absent`。
+3. 在测试主机执行（连接参数复用现有 test-toany 元数据，不新增服务器配置）：
+
+   ```sh
+   python3 /维护目录/promote-ddnsto-test.py \
+     --candidate /home/ddnsto/installer-candidates/UNIQUE_ID \
+     --entry /home/ddnsto/installer-test/install.sh \
+     --expected-current PREVIOUS_SHA256_OR_absent
+   ```
+
+   工具逐项核对本地清单及 HTTPS 文件字节、no-store 缓存头、入口候选绑定；失败不修改旧入口。
+   通过后使用锁、旧摘要比较及同目录原子替换切换一个小入口。保留终端输出的候选 ID 和新摘要到发布记录。
+4. 用 HTTPS 下载固定地址，确认状态 200、`Cache-Control: no-store`、正文摘要与工具输出一致。
+   此步骤未通过不可宣布发布成功；调查路由/缓存，必要时回滚。后续候选发布不再改控制台。
+5. 回滚使用同一个工具，将 `--candidate` 改为之前的候选，并传入当前入口摘要。
+   仍须完整校验和读回；只改变后续安装选版，不降级已经安装的设备。
+
+首次路由：测试主机 web.toany.net 的 nginx 配置精确映射 `/ddnsto-test/install.sh` 到
+`/home/ddnsto/installer-test/install.sh`，设置 text/plain、UTF-8、no-store、nosniff；
+其他 `/ddnsto-test/` 路径返回 404，现有 `/ddnsto-candidates/` 映射保留。
+工作区 `servers/ddns-server/config/nginx/toany/tx-nj-02.web.toany.net.conf` 保留对应配置。
+上线前备份实际配置，局部修改，`nginx -t` 通过再 reload；不要用过期整份模板覆盖服务器其他路由。
+脚本资源不放入 ddns-server 或 ddnsto-static。
+
+本次记录：[固定测试入口](verification/2026-11-30-ddnsto-release-stable-test-entry.md)。
+
 ## 2026-11-25：小入口测试分发已实现
 
 本节取代下文此前阶段“候选脚本测试发布待实现”的状态描述；正式发布流程不变。
