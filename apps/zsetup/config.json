@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "config_version": "apps-11bd69fbdc97",
+  "config_version": "apps-d730a9933450",
   "source_groups": [
     {
       "id": "koolcenter",
@@ -48,11 +48,11 @@
       "os": "centos",
       "package_manager": "*",
       "arch": "aarch64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -60,11 +60,11 @@
       "os": "centos",
       "package_manager": "*",
       "arch": "x86_64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -72,11 +72,11 @@
       "os": "debian",
       "package_manager": "*",
       "arch": "aarch64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -84,11 +84,11 @@
       "os": "debian",
       "package_manager": "*",
       "arch": "x86_64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -96,11 +96,11 @@
       "os": "linux",
       "package_manager": "*",
       "arch": "aarch64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -108,11 +108,11 @@
       "os": "linux",
       "package_manager": "*",
       "arch": "x86_64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -120,11 +120,11 @@
       "os": "macos",
       "package_manager": "*",
       "arch": "aarch64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -132,11 +132,11 @@
       "os": "macos",
       "package_manager": "*",
       "arch": "x86_64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -144,11 +144,11 @@
       "os": "openwrt",
       "package_manager": "apk",
       "arch": "aarch64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -156,11 +156,11 @@
       "os": "openwrt",
       "package_manager": "apk",
       "arch": "armv7",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -168,11 +168,11 @@
       "os": "openwrt",
       "package_manager": "apk",
       "arch": "mipsel",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -180,11 +180,11 @@
       "os": "openwrt",
       "package_manager": "apk",
       "arch": "x86_64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -192,11 +192,11 @@
       "os": "openwrt",
       "package_manager": "opkg",
       "arch": "aarch64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -204,11 +204,11 @@
       "os": "openwrt",
       "package_manager": "opkg",
       "arch": "armv7",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -216,11 +216,11 @@
       "os": "openwrt",
       "package_manager": "opkg",
       "arch": "mipsel",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -228,11 +228,11 @@
       "os": "openwrt",
       "package_manager": "opkg",
       "arch": "x86_64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -240,11 +240,11 @@
       "os": "rhel",
       "package_manager": "*",
       "arch": "aarch64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -252,11 +252,11 @@
       "os": "rhel",
       "package_manager": "*",
       "arch": "x86_64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -264,11 +264,11 @@
       "os": "ubuntu",
       "package_manager": "*",
       "arch": "aarch64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {
@@ -276,11 +276,11 @@
       "os": "ubuntu",
       "package_manager": "*",
       "arch": "x86_64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.10/install.sh",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.3.12/install.sh",
       "background": false,
       "source_group": "koolcenter",
-      "sha256": "c6347d9126611997c18802e173936f0397c5a3b39b1bd796508ceb0d8aecce51",
-      "size": 740449,
+      "sha256": "390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc",
+      "size": 757705,
       "min_version": "0.5.0"
     },
     {

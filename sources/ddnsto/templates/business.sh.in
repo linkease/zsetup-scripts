@@ -75,13 +75,17 @@ ddnsto_openwrt() {
     relative_folder="openwrt/$version_folder/$version_num"
     status "      DDNSTO $version_num ($SELECTED_VERSION; memory and storage checked)"
     status '[3/4] Downloading and verifying DDNSTO packages...'
-    installer_package_cache "$version_num-$version_folder" "$arch" || return $?
+    ow_cache_variant=$version_folder
+    [ "${LUCI_LEGACY:-0}" != 1 ] || ow_cache_variant="$version_folder-legacy-luci"
+    installer_package_cache "$version_num-$ow_cache_variant" "$arch" || return $?
     package_cache=$PACKAGE_CACHE
     main_package="ddnsto_$package_arch.$pkg_ext"
     ui_package="luci-app-ddnsto.$pkg_ext"
     language_package="luci-i18n-ddnsto-zh-cn.$pkg_ext"
     for package in "$main_package" "$ui_package" "$language_package"; do
+        [ "${LUCI_LEGACY:-0}:$package" != "1:$language_package" ] || continue
         case "$package" in ddnsto_*) product_path="$relative_folder/$package" ;; *) product_path="openwrt/$package" ;; esac
+        if [ "${LUCI_LEGACY:-0}:$package" = "1:$ui_package" ]; then product_path=openwrt/backup/luci-app-ddnsto.ipk; fi
         digest=$(ddnsto_pinned_sha "$product_path") || return $?
         ddnsto_verified_download "$product_path" "$package_cache/$package" "$digest" || return $?
     done
@@ -97,7 +101,9 @@ ddnsto_openwrt_apply_packages() {
             installer_package_command update update && installer_package_command install install luci-compat || status 'DDNSTO: luci-compat installation failed'
         fi
         ddnsto_has_runtime=0
-        if installer_package_command query "$transaction_dir/pm-query" list-installed luci-lua-runtime; then
+        if [ "${LUCI_LEGACY:-0}" = 1 ]; then
+            ddnsto_has_runtime=1
+        elif installer_package_command query "$transaction_dir/pm-query" list-installed luci-lua-runtime; then
             while IFS= read -r ddnsto_query_line; do
                 case "$ddnsto_query_line" in 'luci-lua-runtime '*) ddnsto_has_runtime=1 ;; esac
             done < "$transaction_dir/pm-query"
@@ -105,7 +111,10 @@ ddnsto_openwrt_apply_packages() {
         if [ "$ddnsto_has_runtime" = 0 ]; then
             installer_package_command update update && installer_package_command install install luci-lua-runtime || status 'DDNSTO: luci-lua-runtime installation failed'
         fi
-        for package in "$main_package" "$ui_package" "$language_package"; do installer_package_command install install --force-reinstall "$package_cache/$package" || return $?; done
+        for package in "$main_package" "$ui_package" "$language_package"; do
+            [ "${LUCI_LEGACY:-0}:$package" != "1:$language_package" ] || continue
+            installer_package_command install install --force-reinstall "$package_cache/$package" || return $?
+        done
     else
         if [ -f /www/luci-static/resources/luci.js ] && [ ! -f /usr/lib/lua/luci/cbi.lua ]; then
             installer_package_command update update && installer_package_command add add luci-compat || status 'DDNSTO: luci-compat installation failed'

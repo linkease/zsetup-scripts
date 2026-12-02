@@ -35,6 +35,7 @@ ddnsto_process_product_metadata() {
 
 ddnsto_pinned_package_sizes() {
     case "$1" in
+        openwrt/backup/luci-app-ddnsto.ipk) printf '%s %s\n' 68577 327680 ;;
         openwrt/standard/4.2.8/ddnsto_aarch64.ipk) printf '%s %s\n' 4453031 11124736 ;;
         openwrt/standard/4.2.8/ddnsto_arm.ipk) printf '%s %s\n' 3912257 4038656 ;;
         openwrt/standard/4.2.8/ddnsto_mipsel.ipk) printf '%s %s\n' 3914674 4050944 ;;
@@ -78,6 +79,7 @@ ddnsto_pinned_version() {
 
 ddnsto_pinned_sha() {
     case "$1" in
+        openwrt/backup/luci-app-ddnsto.ipk) printf '%s\n' 2fb3a2a437ca5df57afada872158d38e82efac55e75c10d8c83872b430469375 ;;
         linux-binary/ddnsto-standard-4.2.8.tar.gz) printf '%s\n' 3bf7ada14448b5aa04afa171e497f85d0b8bb4adcf2209991e52ef5826d4e975 ;;
         openwrt/lite-apk/4.2.8/ddnsto_aarch64.apk) printf '%s\n' aaf16937cad6373849ad1d1f15d64b9a085a55d4f44778c2458997fb2af0b65d ;;
         openwrt/lite-apk/4.2.8/ddnsto_arm.apk) printf '%s\n' 2834dfe9fe683d6dfffed8b73a71a7d84867789fbd8537fe3e21f8ea7e4e8c6b ;;

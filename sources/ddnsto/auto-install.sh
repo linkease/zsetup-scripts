@@ -97,6 +97,7 @@ ddnsto_flow_finish() {
             printf '检查详情：%s\n' "$flow_protection" >&2
         fi
         case "$flow_state" in installed) printf '%s\n' '当前状态：安装成功，尚未确认启动；请检查上方原因，配置保留。' >&2 ;;
+            started) printf '%s\n' '当前状态：客户端已安装并确认启动；后续附加步骤未完成，请查看上方原因。' >&2 ;;
             starting) printf '%s\n' '当前状态：安装成功，启动失败；配置保留，请检查服务日志。' >&2 ;;
             installing) printf '%s\n' '当前状态：安装未完成；恢复已由平台执行器尝试，需检查残留状态。' >&2 ;;
             *) printf '%s\n' '当前状态：未确认安装完成；未自动换绑或卸载。' >&2 ;; esac

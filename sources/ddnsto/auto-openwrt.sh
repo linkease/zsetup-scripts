@@ -160,6 +160,7 @@ ddnsto_ensure_openwrt() {
     ddnsto_flow_note installed
     ddnsto_machine_locked ddnsto_ensure_ow_start || return $?
     ddnsto_flow_note started
+    ddnsto_ensure_luci
 }
 
 ddnsto_ensure_ow_locked() {

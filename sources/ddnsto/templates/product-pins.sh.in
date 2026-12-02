@@ -35,6 +35,7 @@ ddnsto_process_product_metadata() {
 
 ddnsto_pinned_package_sizes() {
     case "$1" in
+        openwrt/backup/luci-app-ddnsto.ipk) printf '%s %s\n' @@openwrt.legacy_luci_ipk_download_size@@ @@openwrt.legacy_luci_ipk_installed_size@@ ;;
         openwrt/standard/@@openwrt.client_version@@/ddnsto_aarch64.ipk) printf '%s %s\n' @@openwrt.openwrt_standard_ddnsto_aarch64_ipk_download_size@@ @@openwrt.openwrt_standard_ddnsto_aarch64_ipk_installed_size@@ ;;
         openwrt/standard/@@openwrt.client_version@@/ddnsto_arm.ipk) printf '%s %s\n' @@openwrt.openwrt_standard_ddnsto_arm_ipk_download_size@@ @@openwrt.openwrt_standard_ddnsto_arm_ipk_installed_size@@ ;;
         openwrt/standard/@@openwrt.client_version@@/ddnsto_mipsel.ipk) printf '%s %s\n' @@openwrt.openwrt_standard_ddnsto_mipsel_ipk_download_size@@ @@openwrt.openwrt_standard_ddnsto_mipsel_ipk_installed_size@@ ;;
@@ -78,6 +79,7 @@ ddnsto_pinned_version() {
 
 ddnsto_pinned_sha() {
     case "$1" in
+        openwrt/backup/luci-app-ddnsto.ipk) printf '%s\n' @@openwrt.legacy_luci_ipk_sha256@@ ;;
         linux-binary/ddnsto-standard-@@linux.client_version@@.tar.gz) printf '%s\n' @@linux.linux_binary_ddnsto_standard_tar_gz_sha256@@ ;;
         openwrt/lite-apk/@@openwrt.client_version@@/ddnsto_aarch64.apk) printf '%s\n' @@openwrt.openwrt_lite_apk_ddnsto_aarch64_apk_sha256@@ ;;
         openwrt/lite-apk/@@openwrt.client_version@@/ddnsto_arm.apk) printf '%s\n' @@openwrt.openwrt_lite_apk_ddnsto_arm_apk_sha256@@ ;;

@@ -15,6 +15,9 @@
     },
     "openwrt": {
       "client_version": "4.2.8",
+      "legacy_luci_ipk_download_size": "68577",
+      "legacy_luci_ipk_installed_size": "327680",
+      "legacy_luci_ipk_sha256": "2fb3a2a437ca5df57afada872158d38e82efac55e75c10d8c83872b430469375",
       "openwrt_standard_ddnsto_aarch64_ipk_download_size": "4453031",
       "openwrt_standard_ddnsto_aarch64_ipk_installed_size": "11124736",
       "openwrt_standard_ddnsto_arm_ipk_download_size": "3912257",

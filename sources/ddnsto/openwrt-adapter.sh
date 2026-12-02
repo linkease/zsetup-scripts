@@ -4,6 +4,22 @@
 # database/config/metadata work, and the shared 10% + 8 MiB reserve. With proven
 # tmpfs scratch, persistent storage excludes downloads; temporary storage keeps
 # the full peak. Existing files/caches reduce free space; never credit deletion.
+ddnsto_luci_select() {
+    LUCI_LEGACY=0
+    LUCI_APP_PATH="openwrt/luci-app-ddnsto.$pkg_ext"
+    LUCI_LANGUAGE_PATH="openwrt/luci-i18n-ddnsto-zh-cn.$pkg_ext"
+    if [ "$package_manager" = opkg ] && [ -s /usr/lib/lua/luci/cbi.lua ]; then
+        ow_packages=$(ddnsto_ow_packages) || return 2
+        if ! ddnsto_ow_has_package luci-lua-runtime; then
+            LUCI_LEGACY=1
+            LUCI_APP_PATH=openwrt/backup/luci-app-ddnsto.ipk
+            # The legacy page embeds Chinese text. The modern translation
+            # package is not required and may pull in the modern UI package.
+            LUCI_LANGUAGE_PATH=
+        fi
+    fi
+}
+
 ddnsto_openwrt_budget() {
     version_num=$(ddnsto_pinned_version "$SELECTED_VERSION") || return $?
     version_folder=$SELECTED_VERSION
@@ -12,8 +28,10 @@ ddnsto_openwrt_budget() {
     main_package="ddnsto_$package_arch.$pkg_ext"
     ui_package="luci-app-ddnsto.$pkg_ext"
     language_package="luci-i18n-ddnsto-zh-cn.$pkg_ext"
+    ddnsto_luci_select || return $?
     OW_DOWNLOAD_BYTES=0; OW_EXPANDED_BYTES=0
-    for ow_budget_path in "$relative_folder/$main_package" "openwrt/$ui_package" "openwrt/$language_package"; do
+    for ow_budget_path in "$relative_folder/$main_package" "$LUCI_APP_PATH" "$LUCI_LANGUAGE_PATH"; do
+        [ -n "$ow_budget_path" ] || continue
         ow_sizes=$(ddnsto_pinned_package_sizes "$ow_budget_path") || return 11
         set -- $ow_sizes
         [ "$#" = 2 ] || return 11
