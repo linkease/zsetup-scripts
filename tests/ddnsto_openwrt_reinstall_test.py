@@ -20,7 +20,7 @@ class Reinstall(unittest.TestCase):
         (self.root / 'packages').write_text('[]')
         script = '\n'.join(f'. "{ROOT / "sources/ddnsto" / p}"' for p in (
             'portable-files.sh', 'openwrt-lifecycle.sh', 'openwrt-adapter.sh',
-            'auto-install.sh', 'auto-openwrt.sh'))
+            'auto-install.sh', 'auto-openwrt.sh', 'openwrt-luci.sh'))
         script += '''
 ddnsto_error() { printf '%s\n' "$*" >&2; }
 ddnsto_openwrt_paths

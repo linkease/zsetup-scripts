@@ -13,7 +13,8 @@ class TransactionEnvironment(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='ddnsto-env-') as directory:
             script = '\n'.join(f'. "{ROOT / name}"' for name in (
                 'lib/install-transaction.sh', 'sources/ddnsto/openwrt-lifecycle.sh',
-                'sources/ddnsto/auto-install.sh', 'sources/ddnsto/auto-openwrt.sh'))
+                'sources/ddnsto/auto-install.sh', 'sources/ddnsto/auto-openwrt.sh',
+                'sources/ddnsto/openwrt-adapter.sh', 'sources/ddnsto/openwrt-luci.sh'))
             script += '''
 package_manager=opkg; arch=aarch64; ENSURE_TOKEN=fixture
 ZSETUP_BIN=native; native() { echo true; }
