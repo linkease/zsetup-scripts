@@ -1,6 +1,10 @@
 # JSON remains authoritative. Regenerate derived YAML before coordinator starts,
 # including rollback restarts, while the existing service lease is held.
 ddnsto_service_before_start() (
+    if command -v ddnsto_layout_enabled >/dev/null 2>&1 && ddnsto_layout_enabled; then
+        ddnsto_layout_refresh
+        return $?
+    fi
     [ -L "$INSTALLER_PREFIX/current" ] || return 0
     current=$(readlink "$INSTALLER_PREFIX/current") || return 2
     case "$current" in versions/*) ;; *) return 2 ;; esac

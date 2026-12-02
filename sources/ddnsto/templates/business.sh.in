@@ -33,12 +33,14 @@ ddnsto_package_restore() {
 }
 
 ddnsto_register() {
+    if [ "${DDNSTO_LEGACY_MIGRATION:-0}" = 1 ]; then ddnsto_legacy_register; return $?; fi
     if [ "${LINUX_VARIANT:-standard}" = zig ]; then ddnsto_zig_register; return $?; fi
     if [ "${ACTION:-install}" = update ]; then
         SERVICE_CONFIG_TOUCHED=0
         ddnsto_managed_rewrite_unit || return $?
-        ddnsto_linux_register_environment
-        return $?
+        ddnsto_linux_register_environment || return $?
+        if [ "${LAYOUT_READY:-0}" = 1 ]; then ddnsto_layout_activate || return $?; fi
+        return 0
     fi
     # Rebinding requires explicit configure, never a repeated install.
     if [ "$SERVICE_HAD_UNIT" = 1 ]; then
@@ -172,11 +174,14 @@ ddnsto_linux() {
         installer_exec_native "$ZSETUP_BIN" run -- "$SERVICE_EXEC" -v || return $?
     fi
     status '[4/4] Installing and checking the DDNSTO system service...'
+    if [ "${DDNSTO_LEGACY_MIGRATION:-0}" = 1 ]; then ddnsto_legacy_before_activate || return $?; fi
     installer_service_activate || return $?
     status 'DDNSTO installation completed'
 }
 
 ddnsto_install() {
+    DDNSTO_LEGACY_MIGRATION=0
+    LAYOUT_READY=0; LAYOUT_CHANGED=0
     ddnsto_parse_args "$@" || return $?
     if [ "$PLAN_ONLY" = 1 ]; then ddnsto_plan; return $?; fi
     : "${ZSETUP_BIN:?zsetup is required}"
@@ -227,6 +232,7 @@ ddnsto_install() {
         installer_layout ddnsto system || return $?
         ddnsto_linux_product_select root || return $?
         installer_service_prepare ddnsto || return $?
+        if ddnsto_layout_enabled; then ddnsto_layout_prepare || return $?; fi
         if [ "$ACTION" = install ] && { [ -n "$SERVICE_OLD" ] || [ "$SERVICE_HAD_UNIT" = 1 ]; }; then
             ddnsto_error 'already installed; use update to preserve identity or configure to change Token'
             return 2

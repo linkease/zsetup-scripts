@@ -261,6 +261,8 @@ ddnsto_managed_receipt() (
     [ "$INSTALLER_FILE_SIZE" -le 4096 ] || exit 2
     installer_service_replace "$dir/bin/ddnsto" "'" "'\\''"
     if [ "$(cat "$dir/bin/.service-run")" = "$(printf '#!/bin/sh\nexec '\''%s'\'' run\n' "$service_replaced")" ]; then exit 0; fi
+    if command -v ddnsto_layout_wrapper >/dev/null 2>&1 &&
+        [ "$(cat "$dir/bin/.service-run")" = "$(ddnsto_layout_wrapper)" ]; then exit 0; fi
     # The alternate wrapper is accepted only with the reviewed Zig product
     # receipt. A wrapper-shaped arbitrary installation is not a migration.
     arch=$(cat "$dir/.arch")
@@ -334,6 +336,7 @@ ddnsto_managed_cleanup() {
         done
         DDNSTO_UNINSTALL_MOVED=0
     fi
+    if command -v ddnsto_layout_restore >/dev/null 2>&1; then ddnsto_layout_restore || return 1; fi
     installer_service_cleanup || return 1
     if [ "${DDNSTO_ZIG_NEW_RUNTIME:-0}" = 1 ] && [ "${SERVICE_GOOD:-0}" != 1 ]; then
         managed_runtime="${SERVICE_CONFIG%/*}/.ddnsto-zig.yaml"
@@ -387,6 +390,7 @@ ddnsto_managed_write() (
     SERVICE_CHANGED=0; SERVICE_NEW_VERSION=0; SERVICE_CANDIDATE=; SERVICE_GOOD=0
     SERVICE_DEST_LOCK_HELD=0; SERVICE_CONFIG_TOUCHED=0; SERVICE_HAD_CONFIG=0
     SERVICE_WAS_ACTIVE=0; SERVICE_WAS_ENABLED=0; DDNSTO_GLOBAL_HELD=0
+    LAYOUT_READY=0; LAYOUT_CHANGED=0
     INSTALLER_CLEANUP_HOOK=
     [ "$("$ZSETUP_BIN" storage / get effective_uid)" = 0 ] || {
         ddnsto_error 'local writes require a root shell: run sudo -i, then rerun the installer in that shell'; exit 2;
@@ -413,6 +417,10 @@ ddnsto_managed_write() (
     [ "$INSTALLER_FILE_SIZE" -le 16384 ] || exit 11
     cp -p "$SERVICE_CONFIG" "$transaction_dir/old-config" || exit 12
     SERVICE_HAD_CONFIG=1
+    LAYOUT_READY=0; LAYOUT_CHANGED=0
+    if command -v ddnsto_layout_enabled >/dev/null 2>&1 && ddnsto_layout_enabled; then
+        ddnsto_layout_prepare || exit $?
+    fi
     if [ "$ACTION" = configure ]; then
         [ -n "${TOKEN:-}" ] && command -v jq >/dev/null 2>&1 || { ddnsto_error 'configure requires a nonempty Token and jq'; exit 2; }
         installer_exec_native "$ZSETUP_BIN" capture -o "$transaction_dir/new-config" --max-bytes 16384 --min-free-bytes "$INSTALLER_RESERVE" -- jq -e -s --arg token "$TOKEN" 'if length == 1 and (.[0] | type == "object" and (.token | type == "string")) then .[0] | .token = $token else error("unsupported configuration") end' "$SERVICE_CONFIG" >/dev/null 2>&1 || { ddnsto_error 'configuration must contain one JSON object with a token string'; exit 2; }
@@ -438,6 +446,7 @@ ddnsto_managed_write() (
     case "$ACTION" in
         stop) installer_service_manager disable || exit $? ;;
         uninstall)
+            if [ "${LAYOUT_READY:-0}" = 1 ]; then ddnsto_layout_uninstall || exit $?; fi
             installer_service_manager disable || exit $?
             rm -f "$SERVICE_UNIT" || exit 12
             installer_service_manager reload || exit $?
@@ -455,6 +464,7 @@ ddnsto_managed_write() (
                 installer_exec_native "$ZSETUP_BIN" capture -o "$SERVICE_CONFIG" --max-bytes 16384 --min-free-bytes "$INSTALLER_RESERVE" -- cat "$transaction_dir/new-config" || exit $?
                 chmod 0600 "$SERVICE_CONFIG" || exit 12
             fi
+            if [ "${LAYOUT_READY:-0}" = 1 ]; then ddnsto_layout_activate || exit $?; fi
             if [ "$SERVICE_HAD_UNIT" = 0 ]; then
                 installer_service_escape_exec "${SERVICE_EXEC%/*}/.service-run"
                 printf '[Unit]\nDescription=DdnstoShell Service\nAfter=network.target\n[Service]\nType=simple\nExecStart=/bin/sh "%s"\nRestart=always\nRestartSec=5\nLimitNOFILE=1048576\n[Install]\nWantedBy=multi-user.target\n' "$service_escaped" > "$transaction_dir/new-unit" || exit 12
@@ -469,6 +479,12 @@ ddnsto_managed_write() (
             ;;
     esac
     SERVICE_CHANGED=0; SERVICE_GOOD=1; DDNSTO_UNINSTALL_MOVED=0
+    if [ "$ACTION" = uninstall ] && [ "${LAYOUT_READY:-0}" = 1 ]; then
+        # After commit only: the private transaction owns disposal, so neither
+        # obsolete executables nor an extra uninstall tree survive reinstall.
+        mv "$DDNSTO_UNINSTALL_BACKUP" "$transaction_dir/retired-installation" || exit 12
+        DDNSTO_UNINSTALL_BACKUP=none
+    fi
     installer_transaction_finish || exit $?
     printf 'operation=%s cloud_status=unverified\n' "$ACTION"
     [ "$ACTION" != uninstall ] || printf 'config=retained backup=%s user_aliases=retained\n' "$DDNSTO_UNINSTALL_BACKUP"

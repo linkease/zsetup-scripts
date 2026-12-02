@@ -74,7 +74,14 @@ ddnsto_ensure_linux() {
         ddnsto_ensure_linux_account || return $?
         ensure_current=${SERVICE_OLD#versions/}
     elif [ -e "$SERVICE_CONFIG" ] || [ -L "$SERVICE_CONFIG" ]; then
-        ddnsto_flow_error E_OWNERSHIP '发现未归属的历史配置' '请先人工确认历史安装；不会自动覆盖'; return 2
+        ddnsto_ensure_jq || {
+            ddnsto_flow_error E_DEPENDENCY '无法补齐 jq，不能安全迁移旧配置' '请检查系统包管理器和网络后重试'; return 2;
+        }
+        SERVICE_APP=ddnsto; SERVICE_NAME=com.linkease.ddnstoshell.service
+        SERVICE_UNIT=/etc/systemd/system/$SERVICE_NAME; SERVICE_BACKEND=systemd
+        DDNSTO_LEGACY_MIGRATION=1
+        ddnsto_legacy_migrate
+        return $?
     fi
     ensure_recommended=$(ddnsto_pinned_version standard linux) || return 2
     if [ -n "$ensure_current" ] && command -v ddnsto_linux_current_variant >/dev/null 2>&1 &&
@@ -121,6 +128,10 @@ ddnsto_ensure_linux() {
 # Called again while holding the shared machine lease, before mutation.
 ddnsto_ensure_linux_locked() {
     [ "${DDNSTO_ENSURE_ACTIVE:-0}" = 1 ] || return 0
+    if [ "${DDNSTO_LEGACY_MIGRATION:-0}" = 1 ]; then
+        ddnsto_legacy_probe
+        return $?
+    fi
     if [ -n "${SERVICE_OLD:-}" ]; then
         ddnsto_ensure_linux_account || return $?
         if [ "${ACTION:-}" = update ]; then
