@@ -8,6 +8,23 @@ ROOT = Path(__file__).resolve().parents[4] / 'sources/ddnsto'
 
 
 class AsusDownload(unittest.TestCase):
+    def test_native_integrity_failure_is_not_reported_as_network_failure(self):
+        for message, expected in [('zsetup: integrity check failed; the downloaded file was not installed', 'E_PACKAGE_CHANGED'),
+                                  ('zsetup: request timed out', 'E_DOWNLOAD')]:
+            script = f'''
+. "{ROOT}/auto-asus.sh"
+ASUS_CHANNEL=rogsoft
+ddnsto_asus_package() {{ printf '%s\\n' https://fixture.invalid/plugin 4.2.9 hnd 7 digest; }}
+ddnsto_asus_native() {{ ASUS_ZSETUP=native_fixture; }}
+native_fixture() {{ printf '%s\\n' "$MESSAGE" >&2; return 11; }}
+rc=0; ddnsto_asus_fetch /unused || rc=$?
+printf '%s %s\\n' "$rc" "$ASUS_FETCH_FAILURE"
+'''
+            r = subprocess.run(['sh', '-eu', '-c', script], env=os.environ | {'MESSAGE': message}, text=True, capture_output=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout.strip(), '11 ' + expected)
+            self.assertEqual(r.stderr, '')
+
     def test_metadata_transport_without_command_builtin(self):
         with tempfile.TemporaryDirectory() as directory:
             native = Path(directory) / 'native-0.6.4-aarch64/zsetup'

@@ -1,5 +1,6 @@
 ﻿$ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '../install.ps1')
+. (Join-Path $PSScriptRoot 'windows_task_fixture.ps1')
 function Assert($Ok,$Message) { if (-not $Ok) { throw $Message } }
 $root=Join-Path ([IO.Path]::GetTempPath()) ('ddnsto-diagnostics-test-'+[guid]::NewGuid())
 New-Item -ItemType Directory -Path $root | Out-Null

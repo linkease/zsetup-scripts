@@ -8,6 +8,16 @@ import macos_behavior_test as macos
 
 
 class MacDefault(unittest.TestCase):
+    def test_doctor_is_repeatable_and_does_not_install_or_start(self):
+        for _ in range(2):
+            result = self.run_script(('--action', 'doctor'))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('MAC_SESSION', result.stdout)
+            self.assertIn('pending', result.stdout)
+            self.assertFalse(self.config.exists())
+            self.assertFalse(self.install.exists())
+            self.assertFalse((self.root / 'service.log').exists())
+
     def test_human_install_progress_and_clean_result(self):
         result = self.run_script(DDNSTO_HUMAN_OUTPUT='1')
         self.assertEqual(result.returncode, 0, result.stderr)

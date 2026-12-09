@@ -12,7 +12,7 @@ class TransactionEnvironment(unittest.TestCase):
     def invoke(self, initial, failure=0):
         with tempfile.TemporaryDirectory(prefix='ddnsto-env-') as directory:
             script = '\n'.join(f'. "{ROOT / name}"' for name in (
-                'lib/install-transaction.sh', 'sources/ddnsto/openwrt-lifecycle.sh',
+                'lib/install-transaction.sh', 'sources/ddnsto/portable-files.sh', 'sources/ddnsto/openwrt-lifecycle.sh',
                 'sources/ddnsto/auto-install.sh', 'sources/ddnsto/auto-openwrt.sh',
                 'sources/ddnsto/openwrt-adapter.sh', 'sources/ddnsto/openwrt-luci.sh'))
             script += '''

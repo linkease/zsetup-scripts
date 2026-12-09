@@ -23,6 +23,7 @@ MAIN_HARNESS = r'''
 . "$LIB/install-storage.sh"
 . "$APP/openwrt-lifecycle.sh"
 . "$APP/openwrt-adapter.sh"
+. "$FIXTURE/luci-module.sh"
 . "$APP/product-pins.sh"
 if [ -f "$APP/method-selection.sh" ]; then . "$APP/method-selection.sh"; fi
 id() { printf '%s\n' "${FAKE_UID:-0}"; }
@@ -220,6 +221,10 @@ class OpenWrtLifecycleTests(unittest.TestCase):
             path.write_text(FAKE)
             path.chmod(0o755)
         self.packages = ['ddnsto', 'luci-app-ddnsto', 'luci-i18n-ddnsto-zh-cn', 'unrelated']
+        self.packages += ['block-mount', 'luci-lua-runtime']
+        (self.root / 'cbi.lua').write_text('installed runtime fixture')
+        (self.root / 'luci-module.sh').write_text(
+            (SOURCE.parent / 'openwrt-luci.sh').read_text().replace('/usr/lib/lua/luci/cbi.lua', str(self.root / 'cbi.lua')))
         (self.root / 'packages').write_text(json.dumps(self.packages))
 
     def run_action(self, action, manager='opkg', **extra):
@@ -410,7 +415,7 @@ fi
                 result = self.run_action('uninstall', manager)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(self.config.read_text(), ORIGINAL)
-                self.assertEqual(json.loads((self.root / 'packages').read_text()), ['unrelated'])
+                self.assertEqual(json.loads((self.root / 'packages').read_text()), ['unrelated', 'block-mount', 'luci-lua-runtime'])
                 self.assertEqual(unrelated.read_text(), 'retain even unrelated/native state')
                 self.assertIn('operation=uninstall', result.stdout)
                 self.assertIn('config=retained', result.stdout)

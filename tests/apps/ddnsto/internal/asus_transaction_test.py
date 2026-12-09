@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[4] / 'sources/ddnsto'
 
 
 class AsusTransaction(unittest.TestCase):
-    def invoke(self, token="same-token", version="4.2.8", failure=""):
+    def invoke(self, token="same-token", version="4.2.9", failure=""):
         module = ROOT / "asus-transaction.sh"
         self.assertTrue(module.exists(), "controlled ASUS transaction is missing")
         with tempfile.TemporaryDirectory() as directory:
@@ -22,6 +22,7 @@ class AsusTransaction(unittest.TestCase):
             script = f'''
 set -eu
 . "{ROOT}/auto-install.sh"
+. "{ROOT}/asus-platform.sh"
 . "{module}"
 ASUS_STATE=$FIXTURE
 ASUS_CANCEL=$FIXTURE/cancel
@@ -64,7 +65,7 @@ ddnsto_asus_ensure_locked
         self.assertNotIn("another-token", result.stderr)
 
     def test_newer_version_is_not_overwritten(self):
-        result, events, _ = self.invoke(version="4.2.9")
+        result, events, _ = self.invoke(version="4.2.10")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("E_VERSION", result.stderr)
         self.assertEqual(events, [])

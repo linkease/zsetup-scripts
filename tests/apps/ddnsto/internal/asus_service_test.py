@@ -74,6 +74,7 @@ class AsusServiceTest(unittest.TestCase):
         ddnsto_asus_mktemp() {{ mktemp -d "$1/run.XXXXXXXX"; }}
         ddnsto_asus_safe_file() {{ [ -f "$1" ] && [ ! -L "$1" ]; }}
         ddnsto_asus_hash() {{ sha256sum "$1" | cut -d ' ' -f 1; }}
+        ddnsto_asus_version() {{ printf '4.2.8\\n'; }}
         ddnsto_asus_package() {{ printf '%s\\n' "https://fixture/$1.tar.gz 4.2.8 hnd 123 pin"; }}
         ddnsto_asus_get() {{ '{self.dbus}' get "$1"; }}
         ddnsto_asus_set() {{ '{self.dbus}' set "$1=$2"; }}

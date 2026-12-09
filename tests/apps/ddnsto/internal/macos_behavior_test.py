@@ -50,12 +50,20 @@ class MacInstaller(unittest.TestCase):
         # uname -m needs its architecture; all other native platform probes are isolated.
         self.tool('uname', '[ "$1" != -m ] || { echo "${TEST_ARCH:-arm64}"; exit; }; echo "${TEST_OS:-Darwin}"\n')
         self.tool('id', 'echo "${TEST_UID:-501}"\n')
+        self.tool('plutil', '''
+[ "$1" = -lint ] || exit 2
+/usr/bin/python3 -c 'import plistlib,sys; plistlib.load(open(sys.argv[1],"rb"))' "$2"
+''')
         self.tool('stat', '''
 if [ "$1" = -f ]; then
  format=$2
  shift 2
  owner=$(/usr/bin/stat -c %u "$1")
  [ "$owner" != "$(/usr/bin/id -u)" ] || owner=501
+ if [ "$format" = '%u %Mp%Lp %l' ]; then
+  case "$1" in "$TEST_ROOT"|"$TEST_ROOT"/*) ;; *) owner=$(/usr/bin/stat -c %u "$1") ;; esac
+  printf '%s %s %s\\n' "$owner" "$(/usr/bin/stat -c %a "$1")" "$(/usr/bin/stat -c %h "$1")"; exit
+ fi
  if [ "${FOREIGN_IDENTITY_OWNER:-0}" = 1 ]; then
   case "$1" in */.ddnsto_boot.cfg) owner=999 ;; esac
  fi
@@ -104,7 +112,11 @@ case "$url" in
 esac
 ''')
         self.tool('launchctl', '''
-printf '%s\n' "$1" >> "$TEST_ROOT/service.log"
+if [ "$1:$2" = print:gui/501 ]; then
+ printf '%s\n' "$1" >> "$TEST_ROOT/read-only-probes.log"
+else
+ printf '%s\n' "$1" >> "$TEST_ROOT/service.log"
+fi
 case "$1" in
 print-disabled)
  [ "${FAIL_DISABLED_QUERY:-0}" = 0 ] || exit 7
@@ -542,7 +554,8 @@ shift
         result = self.run_script(FAIL_DOWNLOAD='1')
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.install / 'ddnsto').exists())
-        self.assertNotIn('bootstrap', (self.root / 'service.log').read_text())
+        calls = (self.root / 'service.log').read_text() if (self.root / 'service.log').exists() else ''
+        self.assertNotIn('bootstrap', calls)
 
     def test_disabled_reinstall_enables_before_start_and_preserves_identity(self):
         self.assertEqual(self.run_script().returncode, 0)

@@ -39,7 +39,7 @@ class ReleaseConfigurationTests(unittest.TestCase):
         baseline = builder.render(ROOT, original)
         for platform, output in [('macos', 'install-macos.sh'), ('windows', 'install.ps1'),
                                  ('linux', 'business.sh'), ('synology', 'auto-synology.sh'),
-                                 ('asus', 'asus-transaction.sh')]:
+                                 ('asus', 'asus-platform.sh')]:
             config = copy.deepcopy(original)
             config['platforms'][platform]['client_version'] = '9.8.7'
             if platform == 'synology':
@@ -47,7 +47,7 @@ class ReleaseConfigurationTests(unittest.TestCase):
             rendered = builder.render(ROOT, config)
             self.assertIn('9.8.7', rendered[output], platform)
             for other, path in [('macos', 'install-macos.sh'), ('windows', 'install.ps1'),
-                                ('synology', 'auto-synology.sh'), ('asus', 'asus-transaction.sh')]:
+                                ('synology', 'auto-synology.sh'), ('asus', 'asus-platform.sh')]:
                 if other != platform:
                     self.assertEqual(rendered[path], baseline[path], (platform, other))
 
@@ -109,6 +109,8 @@ class ReleaseConfigurationTests(unittest.TestCase):
             root = Path(directory)
             shutil.copytree(ROOT / 'sources/ddnsto/templates', root / 'ddnsto/templates')
             shutil.copyfile(ROOT / 'sources/ddnsto/platform-releases.json', root / 'ddnsto/platform-releases.json')
+            for module in ('doctor.sh', 'doctor.ps1', 'portable-files.sh'):
+                shutil.copyfile(ROOT / 'sources/ddnsto' / module, root / 'ddnsto' / module)
             builder.generate(root)
             output = root / 'ddnsto/install.ps1'
             output.write_text('stale')

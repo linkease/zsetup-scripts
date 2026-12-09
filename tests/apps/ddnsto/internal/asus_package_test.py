@@ -23,7 +23,7 @@ def elf(arch):
 
 def members(channel="rogsoft"):
     files = {"webs/Module_ddnsto.asp": b"vendor UI", "res/icon-ddnsto.png": b"icon",
-             ".valid": (MARKERS[channel] + "\n").encode(), "version": b"4.2.8\n",
+             ".valid": (MARKERS[channel] + "\n").encode(), "version": (b"4.2.8\n" if channel == "armsoft" else b"4.2.9\n"),
              "install.sh": b"exit 91\n", "uninstall.sh": b"exit 92\n",
              "scripts/ddnsto_config.sh": b"exit 93\n",
              "scripts/ddnsto_status.sh": b"exit 94\n"}
@@ -136,7 +136,7 @@ class AsusPackageTest(unittest.TestCase):
             self.rejected(channel=channel, arch=arch)
         for name, data in ((".valid", b"hnd\n\n"), (".valid", b"hnd"),
                            (".valid", b"hnd\x00\n"), (".valid", b"hnd\x00"),
-                           ("version", b"4.2.9\n"),
+                           ("version", b"4.2.10\n"),
                            ("version", b"4.2.8\n\n")):
             entries = members()
             for i, (info, _) in enumerate(entries):

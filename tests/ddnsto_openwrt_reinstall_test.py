@@ -14,6 +14,31 @@ import openwrt_lifecycle_test as fixture
 class Reinstall(unittest.TestCase):
     setUp = fixture.OpenWrtLifecycleTests.setUp
 
+    def test_printed_manual_rebind_backs_up_and_preserves_identity(self):
+        source = (ROOT / 'sources/ddnsto/auto-openwrt.sh').read_text()
+        manual = '(' + source.split('\n(\n', 1)[1].split('\n)\n', 1)[0] + '\n)'
+        manual = manual.replace('/etc/config/ddnsto', str(self.config))
+        wrapper = '''
+uci() {
+    [ "$1" != -q ] || shift
+    command uci -c "$FIXTURE/etc/config" -q "$@"
+}
+'''
+        before = self.config.read_bytes()
+        env = os.environ | {'FIXTURE': str(self.root), 'PATH': str(self.tools) + ':' + os.environ['PATH']}
+        for value, pending in [('invalid token', ''), ('new-account', 'unsaved')]:
+            r = subprocess.run(['sh', '-c', wrapper + manual], input=value+'\n', env=env | {'PENDING': pending}, text=True, capture_output=True)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertEqual(self.config.read_bytes(), before)
+        r = subprocess.run(['sh', '-c', wrapper + manual], input='new-account\n', env=env, text=True, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        backups = list(self.config.parent.glob('ddnsto.backup.*'))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0].read_bytes(), before)
+        self.assertEqual(backups[0].stat().st_mode & 0o777, 0o600)
+        self.assertEqual(self.config.read_text(), before.decode().replace('old-secret', 'new-account'))
+        self.assertNotIn('new-account', r.stdout + r.stderr)
+
     def invoke(self, token='old-secret', fail='', body='', workflow=False):
         self.binary.unlink(missing_ok=True)
         self.service.unlink(missing_ok=True)
@@ -68,6 +93,10 @@ ddnsto_ensure_openwrt
         self.assertFalse(self.binary.exists())
         self.assertEqual(self.config.read_bytes(), before)
         self.assertNotIn('other-account', result.stderr)
+        self.assertIn("uci -q get 'ddnsto.@ddnsto[0].token'", result.stderr)
+        self.assertIn('无法反查', result.stderr)
+        self.assertIn('read -r new_token', result.stderr)
+        self.assertIn('uci commit ddnsto', result.stderr)
 
     def test_unsafe_or_ambiguous_config_is_refused(self):
         for mode, content in ((0o666, fixture.ORIGINAL), (0o600, fixture.ORIGINAL + '\nconfig ddnsto\n'), (0o600, 'broken')):

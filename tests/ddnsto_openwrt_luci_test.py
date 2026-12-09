@@ -15,7 +15,7 @@ class LuCI(unittest.TestCase):
             for d in ('usr/lib/lua/luci/controller', 'www/luci-static/ddnsto', 'usr/lib/lua/luci/model/cbi', 'usr/lib/lua/luci/view/ddnsto', 'usr/lib/lua/luci/i18n', 'flow', 'transaction'):
                 (p / d).mkdir(parents=True)
             packages = ['ddnsto'] + ([] if headless else ['luci-base', 'luci-compat', 'block-mount'])
-            if runtime:
+            if runtime or pm == 'apk':
                 packages.append('luci-lua-runtime')
             if complete:
                 packages += ['luci-app-ddnsto', 'luci-i18n-ddnsto-zh-cn']
@@ -31,7 +31,7 @@ class LuCI(unittest.TestCase):
             (p / 'packages').write_text('\n'.join(packages) + '\n')
             (p / 'config').write_text('original account and identity')
             (p / 'binary').write_text('original executable')
-            script = ''.join((ROOT / 'sources/ddnsto' / name).read_text() + '\n' for name in ('auto-install.sh', 'openwrt-lifecycle.sh', 'auto-openwrt.sh', 'openwrt-adapter.sh'))
+            script = ''.join((ROOT / 'sources/ddnsto' / name).read_text() + '\n' for name in ('portable-files.sh', 'auto-install.sh', 'openwrt-lifecycle.sh', 'auto-openwrt.sh', 'openwrt-adapter.sh'))
             script = script.replace('/usr/lib/lua/luci', str(p / 'usr/lib/lua/luci'))
             module = ROOT / 'sources/ddnsto/openwrt-luci.sh'
             if module.exists():
@@ -127,11 +127,12 @@ ddnsto_ensure_openwrt
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn('luci-app-ddnsto.apk', actions)
 
-    def test_modern_luci_installs_missing_cbi_runtime(self):
+    def test_modern_luci_requires_manual_system_runtime(self):
         r, actions, events = self.run_case(modern=True)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn('luci-compat luci-lua-runtime', actions)
-        self.assertIn('luci=ready', events)
+        self.assertNotEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn('install luci-compat', actions)
+        self.assertIn('luci=failed', events)
+        self.assertIn('opkg install', r.stderr)
         self.assertNotIn('openwrt/backup/', actions)
 
     def test_legacy_page_does_not_require_new_language_package(self):
@@ -187,12 +188,12 @@ ddnsto_luci_plan
             p = Path(tmp)
             (p / 'cbi.lua').write_text('legacy')
             script = '\n'.join((ROOT / 'sources/ddnsto' / name).read_text() for name in
-                               ('business.sh', 'product-pins.sh', 'openwrt-adapter.sh', 'openwrt-lifecycle.sh'))
+                               ('business.sh', 'product-pins.sh', 'openwrt-adapter.sh', 'openwrt-lifecycle.sh', 'openwrt-luci.sh'))
             script = script.replace('/usr/lib/lua/luci/cbi.lua', str(p / 'cbi.lua'))
             script += '''
 package_manager=opkg; pkg_ext=ipk; arch=x86_64; package_arch=x86_64
 SELECTED_VERSION=standard; OW_REQUIRED_BYTES=20000000; transaction_dir=$1; ZSETUP_BIN=native
-ddnsto_ow_packages() { printf 'luci-base\\n'; }
+ddnsto_ow_packages() { printf 'luci-base\\nblock-mount\\n'; }
 status() { :; }
 installer_package_cache() { PACKAGE_CACHE=$transaction_dir; }
 ddnsto_verified_download() { printf 'download:%s\\n' "$1"; }

@@ -1,5 +1,6 @@
 ﻿$ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '../install.ps1')
+. (Join-Path $PSScriptRoot 'windows_task_fixture.ps1')
 function Assert($Ok,$Message) { if (-not $Ok) { throw $Message } }
 $sentinel='do-not-log-this-credential'
 function Get-DDNSTODiagnosticBase { throw 'fixture private logging unavailable' }
@@ -12,7 +13,12 @@ try { Invoke-DDNSTOEntry -Token $sentinel; throw 'unexpected success' } catch {
     Assert ($_.Exception.Message -match '诊断日志不可用') 'diagnostic failure must be explicit'
 }
 $source=[IO.File]::ReadAllText((Join-Path $PSScriptRoot '../install.ps1'))
-Assert ($source -notmatch 'Read-Host|ExecutionPolicy|Verb RunAs') 'interactive or unsafe elevation path'
+Assert ($source -notmatch 'Read-Host|ExecutionPolicy') 'interactive or unsafe policy path'
+# Printed manual advice is permitted; executing elevation is not.
+$tokens=$null; $parseErrors=$null
+$ast=[Management.Automation.Language.Parser]::ParseInput($source,[ref]$tokens,[ref]$parseErrors)
+$elevation=$ast.FindAll({param($node) $node -is [Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'Start-Process'},$true)
+Assert ($elevation.Count -eq 0) 'automatic elevation path'
 Assert ($source -match '-NoLogo -NoProfile -NonInteractive -EncodedCommand ') 'task launcher must suppress profiles and interaction without policy bypass'
 Assert ($source -notmatch 'Write-Warning[^\r\n]*\$work') 'warnings must not print user-controlled backup paths'
 $bytes=[IO.File]::ReadAllBytes((Join-Path $PSScriptRoot '../install.ps1'))
