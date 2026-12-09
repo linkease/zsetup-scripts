@@ -1,4 +1,41 @@
 # Default OpenWrt workflow; package ownership and UCI stay authoritative.
+ddnsto_ow_account_help() {
+    # Static instructions only: never print or persist either account Token.
+    # UCI instructions also work when only an uninstalled config remains;
+    # --action configure requires installed package/service files.
+    if [ -n "${DDNSTO_FLOW_DIR:-}" ]; then
+        ddnsto_ow_account_instructions > "$DDNSTO_FLOW_DIR/manual"
+    else
+        ddnsto_ow_account_instructions >&2
+    fi
+}
+
+ddnsto_ow_account_instructions() {
+    cat <<'DDNSTO_ACCOUNT_HELP'
+设备保存的是绑定 Token，脚本无法反查原账号的手机号、邮箱或用户名。
+
+1. 查看原绑定（只读）：
+   uci -q get 'ddnsto.@ddnsto[0].token'
+   配置文件：/etc/config/ddnsto；若装有管理页，也可在路由器“服务 → DDNSTO”查看。
+   将原 Token 与 DDNSTO 控制台中账号 Token 对比。保留原绑定时，用原 Token 重跑安装。
+
+2. 确认要改绑到当前账号：
+   在路由器“服务 → DDNSTO”修改 Token 并保存；没有页面时，单独复制执行以下命令：
+(
+  printf '请输入要绑定账号的 Token: '
+  IFS= read -r new_token || exit 1
+  case "$new_token" in ''|*[!a-zA-Z0-9_-]*) printf 'Token 格式无效，未修改\n'; exit 1 ;; esac
+  pending=$(uci -q changes ddnsto) || exit 1
+  [ -z "$pending" ] || { printf '有未保存的 UCI 修改，请先保存或撤销\n'; exit 1; }
+  backup=$(mktemp /etc/config/ddnsto.backup.XXXXXX) || exit 1
+  chmod 600 "$backup" && cp /etc/config/ddnsto "$backup" || exit 1
+  uci set "ddnsto.@ddnsto[0].token=$new_token" && uci commit ddnsto || exit 1
+  printf '绑定配置已保存，备份：%s\n请使用新账号 Token 重新执行安装命令，完成安装和启动。\n' "$backup"
+)
+改绑会改变此设备连接的账号；上述命令不会删除设备配置，也不会立即启停客户端。
+DDNSTO_ACCOUNT_HELP
+}
+
 ddnsto_ensure_ow_account() {
     ddnsto_openwrt_protected || {
         ddnsto_flow_error E_OWNERSHIP '现有路由器安装文件归属不明或权限不安全' '请检查包管理器记录及配置权限；不会覆盖'; return 2;
@@ -16,8 +53,14 @@ ddnsto_ensure_ow_config_account() {
     }
     ensure_account=$(uci -c "${config%/*}" -q get 'ddnsto.@ddnsto[0].token' 2>/dev/null) || ensure_account=
     if [ -z "$ensure_account" ] || [ "$ensure_account" != "$ENSURE_TOKEN" ]; then
+        if [ -z "$ensure_account" ]; then
+            account_reason='已有配置缺少绑定 Token，无法确认账号'
+        else
+            account_reason='已有配置中的 Token 与本次 Token 不一致'
+        fi
         unset ensure_account
-        ddnsto_flow_error E_ACCOUNT '设备已绑定其他账号，或无法确认账号归属' '请使用原账号管理；不会自动换绑'; return 2
+        ddnsto_ow_account_help
+        ddnsto_flow_error E_ACCOUNT "$account_reason" '按下方指引查看原绑定，或明确修改 Token 后重新安装；未自动换绑'; return 2
     fi
     unset ensure_account
 }
@@ -132,6 +175,7 @@ ddnsto_ensure_openwrt() {
             ddnsto_flow_error E_DEPENDENCY '缺少路由器 UCI/procd 状态检查工具' '请恢复固件自带的 uci、ubus、jsonfilter 后重试'; return 2;
         }
     done
+    ddnsto_openwrt_repair_root || return $?
     ddnsto_openwrt_paths
     ow_packages=$(ddnsto_ow_packages) || return 2
     ensure_current=

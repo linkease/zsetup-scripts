@@ -1,9 +1,10 @@
 # Generated from templates/managed-cli.sh.in and platform-releases.json; edit those sources, then run scripts/build-entrypoints.py.
 ddnsto_usage() {
-    printf '%s\n' 'Usage: ddnsto-install.sh [--plan] [--action ensure|install|update|status|start|stop|restart|repair|configure|uninstall|download] [--platform auto|linux|openwrt|macos|windows|synology|asus|qnap|unraid] [--method auto|native|docker] [--token TOKEN | --token-file FILE] [--force-version lite|standard] [--verify-status]' \
+    printf '%s\n' 'Usage: ddnsto-install.sh [--plan] [--action doctor|ensure|install|update|status|start|stop|restart|repair|configure|uninstall|download] [--platform auto|linux|openwrt|macos|windows|synology|asus|qnap|unraid] [--method auto|native|docker] [--token TOKEN | --token-file FILE] [--force-version lite|standard] [--verify-status]' \
         '默认 ensure：必须提供 Token，自动安装/升级/启用启动，不降级，不切换账号；仅验证本地稳定运行，不判断设备在线。' \
         '群晖 DSM 7 支持自动安装/升级/启动，需管理员 sudo；其他 NAS/Docker 暂不支持默认自动安装。以下选项用于高级操作。' \
         '华硕软件中心自动识别 rogsoft/armsoft/mtksoft/ipq32soft/ipq64soft/qcasoft；安装后在软件中心管理。' \
+        '--action doctor: aggregate read-only checks; may download tools; no service/config changes or Token required.' \
         '--plan: read-only local preflight; no downloads, token, or service changes.' \
         '--env production|test: client business environment (default production); --switch-environment explicitly authorizes a known-environment change.' \
         'Platform is a constraint, not an override. QNAP/Unraid are unavailable; Windows requires install.ps1.' \
@@ -73,7 +74,7 @@ ddnsto_parse_args() {
             [ -z "$TOKEN$TOKEN_FILE$FORCE_VERSION" ] && [ "$VERIFY_STATUS" = 0 ] || {
                 ddnsto_error 'download does not accept credentials or installation options'; return 2;
             } ;;
-        status|start|stop|restart|repair|uninstall)
+        doctor|status|start|stop|restart|repair|uninstall)
             [ -z "$TOKEN$TOKEN_FILE$FORCE_VERSION" ] && [ "$PLAN_ONLY$VERIFY_STATUS" = 00 ] || {
                 ddnsto_error 'service actions do not accept credentials, plan, or installation options'; return 2;
             } ;;
@@ -273,7 +274,7 @@ ddnsto_plan() {
     if [ "$detected_platform" = synology ]; then ddnsto_synology_download; return $?; fi
     if [ "$detected_platform" = asus ]; then
         ddnsto_asus_facts || return $?
-        printf '%s\n' 'facts_source=local-preflight' 'platform=asus' "channel=$ASUS_CHANNEL" "arch=$ASUS_ARCH" 'client_version=4.2.8' 'native_status=requires-plugin-preflight' 'installation_performed=false'
+        printf '%s\n' 'facts_source=local-preflight' 'platform=asus' "channel=$ASUS_CHANNEL" "arch=$ASUS_ARCH" "client_version=$(ddnsto_asus_version "$ASUS_CHANNEL")" 'native_status=requires-plugin-preflight' 'installation_performed=false'
         return 0
     fi
     [ -z "${OUTPUT_DIR:-}" ] && [ "$ACTION" != download ] || { ddnsto_error 'download and output-dir require Synology'; return 2; }

@@ -32,7 +32,7 @@ def compose(root: Path, app: Path) -> str:
         for name in ("install-service.sh", "install-package.sh", "install-privilege.sh")
     )
     common = (
-        '#!/bin/sh\nif [ "$(uname -s)" = Darwin ]; then\n(\n'
+        '#!/bin/sh\nDDNSTO_INSTALLER_VERSION=' + json.loads((app / 'app.json').read_text())['version'] + '\nif [ "$(uname -s)" = Darwin ]; then\n(\n'
         + (source / "install-macos.sh").read_text().rstrip()
         + '\n)\nexit "$?"\nfi\n\n'
         + common
@@ -47,13 +47,14 @@ def compose(root: Path, app: Path) -> str:
             "product-pins.sh", "linux-storage.sh", "linux-product.sh", "linux-zig-config.sh", "linux-zig-service.sh",
             "linux-zig-install.sh", "docker-probe.sh", "docker-lifecycle.sh",
             "method-selection.sh", "synology-download.sh", "extra-platforms.sh",
-            "openwrt-lifecycle.sh", "openwrt-adapter.sh", "openwrt-luci.sh", "auto-install.sh",
+            "openwrt-lifecycle.sh", "openwrt-adapter.sh", "openwrt-luci.sh", "doctor.sh", "auto-install.sh",
             "auto-linux.sh", "linux-legacy.sh", "linux-layout.sh", "process-linux.sh", "process-product.sh", "process-install.sh", "auto-openwrt.sh", "auto-synology.sh",
             "auto-synology-fresh.sh", "asus-platform.sh", "asus-storage.sh",
             "asus-package.sh", "asus-service.sh", "asus-transaction.sh", "auto-asus.sh",
         )
     )
     content = common + "\n# Business logic: maintained in sources/ddnsto/business.sh\n" + business
+    content += 'DDNSTO_INSTALLER_VERSION=' + json.loads((app / 'app.json').read_text())['version'] + '\n'
 
     program = ('set -eu\n'
                'if [ -z "${ZSETUP_CA_FILE:-}" ]; then unset ZSETUP_CA_FILE; fi\n'
@@ -123,6 +124,7 @@ def generate(root: Path = ROOT, apps: Path | None = None, check: bool = False) -
     bridge = (root / 'sources/ddnsto/native-bridge.ps1.in').read_text()
     bridge = bridge.replace('@@MINIMUM@@', manifest['min_zsetup']).replace(
         '@@PAYLOAD@@', (root / 'sources/ddnsto/install.ps1').read_text(encoding='utf-8-sig'))
+    bridge = bridge.replace('@@INSTALLER_VERSION@@', manifest['version'])
     install_output(windows_output, bridge.encode('utf-8-sig'),
                    mode=0o644, check=check, label="Windows version installer")
     subprocess.run(["sh", "-n", str(shell_output)], check=True)

@@ -50,18 +50,27 @@ ddnsto_asus_channel() (
     printf '%s\n' "$channel"
 )
 
-# Reviewed CDN bytes on 2026-11-10. These URLs are mutable, so a changed
+# Reviewed CDN bytes on 2026-12-09. These URLs are mutable, so a changed
 # package must fail verification until a new installer reviews its pin.
 # Output: URL, plugin version, .valid marker, byte size, SHA-256.
-ddnsto_asus_package() (
+ddnsto_asus_version() {
     case "$1" in
-        rogsoft) marker=hnd size=8104981 sha=671c1c77d7b867f5019af35e8702be665695e30c107138ae150d045e11df1960 ;;
-        armsoft) marker=arm384 size=3430887 sha=8e0ff71269b8ba8674427896310d99309d97eae92b007d97cb968eb1d880664d ;;
-        mtksoft) marker=mtk size=8105004 sha=8d08921e49bed7bcafed48dc6c6b6795467f77767a97cc8af23f0b463285248a ;;
-        ipq32soft) marker=ipq32 size=8105008 sha=56c0298ec811e51cf93390bbfa2f9489752188320aaf96c43d2b19289ba7580d ;;
-        ipq64soft) marker=ipq64 size=8105008 sha=4cb863a85d5c5dcd00ff8a3f5a09fa90465b59b48e48cdce12163be62b1f10ce ;;
-        qcasoft) marker=qca size=8105006 sha=fa021afaf9424f032ff9e084e76c80fadd7fe74e844060e0d84ac6053db19216 ;;
+        armsoft) printf '%s\n' 4.2.8 ;;
+        rogsoft|mtksoft|ipq32soft|ipq64soft|qcasoft) printf '%s\n' 4.2.9 ;;
         *) return 2 ;;
     esac
-    printf '%s\n' "https://asusgo.koolcenter.com/$1/ddnsto/ddnsto.tar.gz" 4.2.8 "$marker" "$size" "$sha"
+}
+
+ddnsto_asus_package() (
+    case "$1" in
+        rogsoft) marker=hnd size=8220440 sha=15de1f64831d0344ea0892263fd06538119d60cbcde6caa95c900e3abf410a60 ;;
+        armsoft) marker=arm384 size=3430887 sha=8e0ff71269b8ba8674427896310d99309d97eae92b007d97cb968eb1d880664d ;;
+        mtksoft) marker=mtk size=8220447 sha=68ae50a4edfdbb27a75def66b59f98117e31b50999341e7b94c2c3df2ed1f21c ;;
+        ipq32soft) marker=ipq32 size=8220443 sha=505f6ffe1bbac0c6dea80b1bea6b4acee0bb2a23d64dbc621924824d1d42e458 ;;
+        ipq64soft) marker=ipq64 size=8220443 sha=23a281c9e84a393d3c2480f8fe471ab9e5febaeff68a2cf2098be4d770e5c478 ;;
+        qcasoft) marker=qca size=8220447 sha=58fe6304b891de40ce684230db90ff8eff0238ea0d518f250306166d8653d418 ;;
+        *) return 2 ;;
+    esac
+    version=$(ddnsto_asus_version "$1") || return 2
+    printf '%s\n' "https://asusgo.koolcenter.com/$1/ddnsto/ddnsto.tar.gz" "$version" "$marker" "$size" "$sha"
 )

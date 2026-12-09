@@ -357,7 +357,7 @@ ddnsto_entry_wait() (
     ( set -e; "$@" )
     ddnsto_rc=$?
     if [ "$ddnsto_rc" != 0 ]; then
-        printf 'DDNSTO：阶段“%s”失败（退出码 %s）；下一步：根据上方错误检查网络或诊断记录后重试。\n' "$ddnsto_stage" "$ddnsto_rc" >&2
+        printf 'DDNSTO：阶段“%s”已停止（退出码 %s）；下一步请按上方处理指引操作。\n' "$ddnsto_stage" "$ddnsto_rc" >&2
     fi
     exit "$ddnsto_rc"
 )
@@ -675,6 +675,33 @@ ddnsto_asus_hash() (
 
 # Standard-entry preflight: runs before native bootstrap, not inside its payload.
 # Reuse the business filesystem checks; never remount DSM /tmp or chmod strangers.
+ddnsto_entry_check_token() (
+    # Byte-oriented validation before Rust env::args can reject malformed UTF-8.
+    # Keep the caller's arguments unchanged and never print their contents.
+    LC_ALL=C
+    export LC_ALL
+    case "$1" in
+        ''|*[!a-zA-Z0-9_-]*)
+            printf '%s\n' 'DDNSTO [E_TOKEN]：Token 为空或包含无效字符（可能有粘贴残留）；请从控制台重新复制完整 Token；尚未执行安装。' >&2
+            return 2 ;;
+    esac
+)
+
+ddnsto_entry_check_arguments() (
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+            --token)
+                shift
+                ddnsto_entry_check_token "${1:-}" || return 2
+                ;;
+            --token=*) ddnsto_entry_check_token "${1#--token=}" || return 2 ;;
+        esac
+        shift
+    done
+)
+
+ddnsto_entry_check_arguments "$@" || exit 2
+
 ddnsto_entry_private_storage() {
     ddnsto_bootstrap_safe_ancestors "${1%/*}" &&
         ddnsto_bootstrap_private_dir "$1" || {
@@ -733,9 +760,9 @@ ddnsto_entry_appliance() (
     trap 'exit 129' HUP
     trap 'exit 130' INT
     trap 'exit 143' TERM
-    entry_digest='390cd26a578ec0676d30f2c6691dc07d2e2d15b0bbf878c16703e81ea1000ffc'
-    entry_size='757705'
-    entry_relative='ddnsto/versions/0.3.12/install.sh'
+    entry_digest='0d9d75b0f5af5de2b97a5c7bb5c2840111db5aa6dabf6f9eaa162c4ff39b6f93'
+    entry_size='810095'
+    entry_relative='ddnsto/versions/0.4.3/install.sh'
     if [ "$DDNSTO_ENTRY_LEGACY" = 1 ]; then
         entry_ok=0
         for entry_base in $CONFIG_PRIMARY_URLS "$CONFIG_FALLBACK_URL"; do

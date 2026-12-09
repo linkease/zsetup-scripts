@@ -12,7 +12,7 @@ ddnsto_asus_identity() {
         ddnsto_flow_error E_ACCOUNT '插件属于其他账号，未执行换绑' '请使用原账号重新复制命令'; return 2;
     }
     if [ -n "$asus_version" ]; then
-        asus_order=$(ddnsto_version_order "$asus_version" 4.2.8) || asus_order=unknown
+        asus_order=$(ddnsto_version_order "$asus_version" "$(ddnsto_asus_version "$ASUS_CHANNEL")") || asus_order=unknown
         case "$asus_order" in -1|0) ;; *)
             ddnsto_flow_error E_VERSION '插件版本更新或无法识别，未覆盖现有版本' '请使用对应版本安装器；不会降级'; return 2 ;;
         esac
@@ -60,7 +60,7 @@ ddnsto_asus_ensure_locked() (
     ddnsto_asus_snapshot_config || exit $?
     ddnsto_asus_identity "$(cat "$ASUS_ATTEMPT/config/ddnsto_token")" "$(cat "$ASUS_ATTEMPT/config/ddnsto_version")" || exit $?
     ddnsto_asus_checkpoint || exit $?
-    if [ "$asus_version" = 4.2.8 ] && [ "$(cat "$ASUS_ATTEMPT/config/ddnsto_enable")" = 1 ] &&
+    if [ "$asus_version" = "$(ddnsto_asus_version "$ASUS_CHANNEL")" ] && [ "$(cat "$ASUS_ATTEMPT/config/ddnsto_enable")" = 1 ] &&
         ddnsto_asus_reusable && ddnsto_asus_running; then
         ddnsto_asus_config_unchanged && ddnsto_asus_checkpoint || exit 2
         ddnsto_flow_note installed
@@ -69,7 +69,12 @@ ddnsto_asus_ensure_locked() (
         exit 0
     fi
     ddnsto_asus_fetch "$ASUS_ATTEMPT/package.tar.gz" || {
-        ddnsto_flow_error E_DOWNLOAD '插件下载或校验失败，现有服务未停止' '请检查 HTTPS 下载后重试'; exit 11;
+        case "${ASUS_FETCH_FAILURE:-E_DOWNLOAD}" in
+            E_PACKAGE_CHANGED) ddnsto_flow_error E_PACKAGE_CHANGED '下载包与安装器审核的版本、大小或摘要不一致，现有服务未停止' '下载站可能已更新同名插件包；请反馈渠道与安装器版本，等待更新安装器，不要关闭校验' || : ;;
+            E_INSTALL_TOOL) ddnsto_flow_error E_INSTALL_TOOL '安装工具准备或校验失败，现有服务未停止' '请检查安装工具下载源和私有缓存目录' || : ;;
+            *) ddnsto_flow_error E_DOWNLOAD '插件 HTTPS 下载失败，现有服务未停止' '请检查设备联网及插件下载地址后重试' || : ;;
+        esac
+        exit 11;
     }
     ddnsto_asus_extract "$ASUS_ATTEMPT/package.tar.gz" "$ASUS_ATTEMPT/payload" "$ASUS_CHANNEL" "$ASUS_ARCH" || {
         ddnsto_flow_error E_PACKAGE '插件包结构或平台标记不符合审核记录' '请联系发布者检查安装包，未执行包内脚本'; exit 11;

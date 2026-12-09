@@ -7,6 +7,7 @@ param([string]$Token = '', [string]$TokenFile = '', [string]$Version = '@@window
 $ErrorActionPreference = 'Stop'
 $script:DDNSTOTaskName = 'DDNSTO'
 @@SHARED_BOOTSTRAP@@
+@@DOCTOR@@
 
 function Get-DDNSTOHostArchitecture {
     if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw 'DDNSTO: Windows is required' }
@@ -156,12 +157,25 @@ function Invoke-DDNSTOEntryCore {
           [string]$InstallDir = "$env:ProgramData\DDNSTO", [string]$Platform = 'auto',
           [string]$Method = 'auto', [switch]$Plan, [string]$Action = 'ensure',
           [ValidateSet('production', 'test')][string]$Environment = 'production', [switch]$SwitchEnvironment)
-    if ($Action -notin @('ensure', 'install', 'update', 'status', 'start', 'stop', 'restart', 'repair', 'uninstall', 'configure')) { throw 'DDNSTO: unknown action' }
+    if ($Action -notin @('doctor', 'ensure', 'install', 'update', 'status', 'start', 'stop', 'restart', 'repair', 'uninstall', 'configure')) { throw 'DDNSTO: unknown action' }
     if ($Platform -notin @('auto', 'windows')) { throw 'DDNSTO: platform mismatch: this entry requires windows' }
     if ($Method -eq 'docker') { throw 'DDNSTO: Docker installer is not available for Windows' }
     if ($Method -notin @('auto', 'native')) { throw 'DDNSTO: unknown installation method' }
     if ($SwitchEnvironment -and $Action -notin @('ensure', 'update')) {
         Stop-DDNSTOError 2 'E_ENV_SWITCH_ACTION：仅 ensure/update 可以切换业务环境' '未修改安装' '使用原 Token 和 -Environment 配合 -SwitchEnvironment'
+    }
+    if ($Action -eq 'doctor') {
+        if ($Token -or $TokenFile -or $Plan) { throw 'DDNSTO: doctor does not accept credentials or Plan' }
+        if (-not (Invoke-DDNSTODoctor $InstallDir)) {
+            Stop-DDNSTOError 2 'E_PREFLIGHT：自检发现阻塞项' '未修改服务或配置' '按上方提示处理，再执行原命令'
+        }
+        return
+    }
+    if ($Action -eq 'ensure' -and -not $Plan) {
+        if (-not (Invoke-DDNSTODoctor $InstallDir)) {
+            Stop-DDNSTOError 2 'E_PREFLIGHT：自检发现阻塞项' '未修改服务或配置' '按上方提示处理，再执行原命令'
+        }
+        Write-Host 'DDNSTO：后续事务将复核账号；必要时短暂重启本客户端服务。'
     }
     if ($Plan) {
         if ($Action -notin @('ensure', 'install')) { throw 'DDNSTO: -Plan requires ensure or install' }

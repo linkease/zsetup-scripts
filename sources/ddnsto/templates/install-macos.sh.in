@@ -5,6 +5,7 @@ set -eu
 set +x
 umask 077
 @@SHARED_BOOTSTRAP@@
+@@DOCTOR@@
 VERSION=${DDNSTO_VERSION:-@@macos.client_version@@}
 INSTALL_DIR=${DDNSTO_INSTALL_DIR:-$HOME/.local/bin}
 CONFIG_DIR=${DDNSTO_CONFIG_DIR:-$HOME/Library/Application Support/DDNSTO}
@@ -85,7 +86,13 @@ mac_plist_env=$BUSINESS_ENV
 [ "$(uname -s)" = Darwin ] || fail 'this installer requires macOS'
 case "$REQUESTED_PLATFORM" in auto|macos) ;; *) fail 'platform mismatch: this device is macos' ;; esac
 case "$REQUESTED_METHOD" in auto|native) ;; docker) fail 'Docker installer is not available for macOS' ;; *) fail 'unknown installation method' ;; esac
-case "$ACTION" in ensure|install|update|status|start|stop|restart|repair|uninstall|configure) ;; *) fail 'unknown action' ;; esac
+case "$ACTION" in doctor|ensure|install|update|status|start|stop|restart|repair|uninstall|configure) ;; *) fail 'unknown action' ;; esac
+detected_platform=macos
+if [ "$ACTION" = doctor ]; then
+    [ -z "$TOKEN$TOKEN_FILE" ] && [ "$PLAN_ONLY" = 0 ] && [ "$SWITCH_ENVIRONMENT" = 0 ] || fail 'doctor 不接受凭据或修改参数'
+    ddnsto_doctor_entry
+    exit "$?"
+fi
 if [ "$ACTION" != install ] && [ "$ACTION" != ensure ]; then
     [ "$ACTION" = configure ] || [ -z "$TOKEN$TOKEN_FILE" ] || fail 'service actions do not accept credentials'
     [ "$PLAN_ONLY" = 0 ] || fail '--plan cannot be combined with service actions'
@@ -101,6 +108,10 @@ if [ "$PLAN_ONLY" = 1 ]; then
     exit 0
 fi
 default_install=0
+if [ "$ACTION" = ensure ] && [ "$PLAN_ONLY" = 0 ]; then
+    ddnsto_doctor_entry || fail '自检未通过，尚未修改客户端，请按上方检查详情处理' "$?"
+    printf '%s\n' 'DDNSTO：后续事务将复核账号；必要时短暂重启本客户端服务。'
+fi
 if [ "$ACTION" = ensure ]; then default_install=1; ACTION=install; fi
 archive_sha=@@macos.archive_sha256@@
 ZSETUP_BIN=${ZSETUP_BIN:-}

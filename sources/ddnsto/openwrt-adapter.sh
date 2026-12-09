@@ -4,6 +4,111 @@
 # database/config/metadata work, and the shared 10% + 8 MiB reserve. With proven
 # tmpfs scratch, persistent storage excludes downloads; temporary storage keeps
 # the full peak. Existing files/caches reduce free space; never credit deletion.
+# Diagnose the merged root inode; emit manual advice only for audited layouts.
+# Never change system-root permissions or weaken ancestor validation.
+ddnsto_openwrt_root_reject() (
+    # Only filesystem metadata from fixed probes, never config contents or argv.
+    observed=${3:-unknown}
+    case "$observed" in *[!a-zA-Z0-9_./:=,-]*) observed=unprintable ;; esac
+    [ "${#observed}" -le 160 ] || observed=oversized
+    detail="root_layout check=$1 path=$2 observed=$observed"
+    printf '检查详情：%s\n' "$detail" >&2
+    if [ -n "${DDNSTO_FLOW_DIR:-}" ]; then
+        printf '%s\n' "$detail" > "$DDNSTO_FLOW_DIR/protection"
+        printf '%s\n' "$detail" >> "$DDNSTO_FLOW_DIR/events.log"
+    fi
+    return 1
+)
+
+ddnsto_openwrt_root_evidence() (
+    caller=$(id -u)
+    [ "$caller" = 0 ] || { ddnsto_openwrt_root_reject caller / "$caller"; return 1; }
+    [ -f "/etc/openwrt_release" ] && [ ! -L "/etc/openwrt_release" ] || { ddnsto_openwrt_root_reject release /etc/openwrt_release missing_or_symlink; return 1; }
+    for marker in "/.dockerenv" "/run/.containerenv"; do
+        [ ! -e "$marker" ] || { ddnsto_openwrt_root_reject container "$marker" present; return 1; }
+    done
+    pid1=$(cat "/proc/1/comm" 2>/dev/null) || pid1=unreadable
+    [ "$pid1" = procd ] || { ddnsto_openwrt_root_reject pid1 /proc/1/comm "$pid1"; return 1; }
+    for map in "/proc/self/uid_map" "/proc/self/gid_map"; do
+        set -f
+        set -- $(cat "$map")
+        [ "$#" = 3 ] && [ "$1:$2:$3" = 0:0:4294967295 ] || { ddnsto_openwrt_root_reject identity_map "$map" "${1:-missing}:${2:-missing}:${3:-missing}"; return 1; }
+    done
+    for path in "/rom" "/overlay" "/overlay/work" "/etc" "/etc/config" "/etc/init.d" "/usr" "/usr/sbin" "/bin" "/sbin"; do
+        [ -d "$path" ] && [ ! -L "$path" ] || { ddnsto_openwrt_root_reject directory_type "$path" not_real_directory; return 1; }
+        path_uid=$(ddnsto_stat -c %u "$path") || path_uid=unreadable
+        [ "$path_uid" = 0 ] || { ddnsto_openwrt_root_reject directory_owner "$path" "$path_uid"; return 1; }
+        path_mode=$(ddnsto_stat -c %a "$path") || path_mode=unreadable
+        case "$path_mode" in [0-7][0-7][0-7]|[0-7][0-7][0-7][0-7]) ;; *) ddnsto_openwrt_root_reject directory_mode "$path" "$path_mode"; return 1 ;; esac
+        [ "$((0$path_mode & 0022))" = 0 ] || { ddnsto_openwrt_root_reject directory_mode "$path" "$path_mode"; return 1; }
+    done
+    [ -d "/overlay/upper" ] && [ ! -L "/overlay/upper" ] || { ddnsto_openwrt_root_reject upper_type /overlay/upper not_real_directory; return 1; }
+    upper_uid=$(ddnsto_stat -c %u "/overlay/upper") || upper_uid=unreadable
+    upper_mode=$(ddnsto_stat -c %a "/overlay/upper") || upper_mode=unreadable
+    [ "$upper_uid:$upper_mode" = "$root_uid:$root_mode" ] || { ddnsto_openwrt_root_reject upper_match /overlay/upper "$upper_uid:$upper_mode"; return 1; }
+    [ -r "/proc/self/mountinfo" ] || { ddnsto_openwrt_root_reject mountinfo /proc/self/mountinfo unreadable; return 1; }
+    roots=0; roms=0
+    while read -r mid parent dev mount_root point options rest; do
+        case "$point" in /|/rom) ;; *) continue ;; esac
+        [ "$mount_root" = / ] || { ddnsto_openwrt_root_reject mount_root "$point" "$mount_root"; return 1; }
+        set -f
+        set -- $rest
+        while [ "$#" -gt 0 ] && [ "$1" != - ]; do shift; done
+        [ "$#" = 4 ] || { ddnsto_openwrt_root_reject mount_fields "$point" "$#"; return 1; }
+        if [ "$point" = / ]; then
+            roots=$((roots + 1))
+            [ "$2:$3" = overlay:overlayfs:/overlay ] || { ddnsto_openwrt_root_reject root_filesystem / "$2:$3"; return 1; }
+            case ",$options," in *,rw,*) ;; *) ddnsto_openwrt_root_reject root_options / "$options"; return 1 ;; esac
+            old_ifs=$IFS; IFS=,; set -- $4; IFS=$old_ifs
+            lower=0; upper=0; work=0
+            for option do
+                case "$option" in
+                    lowerdir=/) lower=$((lower + 1)) ;;
+                    upperdir=/overlay/upper) upper=$((upper + 1)) ;;
+                    workdir=/overlay/work) work=$((work + 1)) ;;
+                    lowerdir=*|upperdir=*|workdir=*) ddnsto_openwrt_root_reject overlay_option / "$option"; return 1 ;;
+                esac
+            done
+            [ "$lower:$upper:$work" = 1:1:1 ] || { ddnsto_openwrt_root_reject overlay_paths / "$lower:$upper:$work"; return 1; }
+        else
+            roms=$((roms + 1))
+            [ "$2" = squashfs ] || { ddnsto_openwrt_root_reject rom_filesystem /rom "$2"; return 1; }
+            # mountinfo separates per-mount flags (options) from superblock
+            # flags ($4). OpenWrt can expose /rom as rw,relatime while its
+            # squashfs superblock remains read-only. Do not conflate them.
+            case ",$4," in *,rw,*) ddnsto_openwrt_root_reject rom_super_options /rom "$4"; return 1 ;;
+                *,ro,*) ;; *) ddnsto_openwrt_root_reject rom_super_options /rom "$4"; return 1 ;; esac
+        fi
+    done < "/proc/self/mountinfo"
+    [ "$roots:$roms" = 1:1 ] || { ddnsto_openwrt_root_reject mount_count /proc/self/mountinfo "$roots:$roms"; return 1; }
+)
+
+ddnsto_openwrt_repair_root() (
+    root_uid=$(ddnsto_stat -c %u "/") || return 2
+    root_mode=$(ddnsto_stat -c %a "/") || return 2
+    # Preserve already protected roots, including deliberately private modes.
+    case "$root_mode" in
+        [0-7][0-7][0-7]|[0-7][0-7][0-7][0-7])
+            if [ "$root_uid" = 0 ] && [ "$((0$root_mode & 0022))" = 0 ]; then return 0; fi ;;
+    esac
+    if [ "$root_mode" != 775 ]; then
+        ddnsto_openwrt_root_reject root_mode / "$root_mode" || :
+        ddnsto_flow_error E_ROOT_LAYOUT '根目录权限不属于已验证的修复场景' '未修改根目录或 DDNSTO 配置；请提供检查详情'; return 2
+    fi
+    if ! ddnsto_openwrt_root_evidence; then
+        printf '%s\n' '只读诊断：ls -ldn / /rom /overlay /overlay/upper /overlay/work /etc /etc/config /usr /bin /sbin' "只读诊断：awk '\$5 == \"/\" || \$5 == \"/rom\" {print}' /proc/self/mountinfo" >&2
+        ddnsto_flow_error E_ROOT_LAYOUT '根目录所有者或权限异常，未能确认可提供修复指引的 OpenWrt Overlay 结构' '未修改根目录或 DDNSTO 配置；请提供检查详情'; return 2
+    fi
+    # System-root ownership is an operator decision, never an installer repair.
+    manual='系统级手动修复（只改根目录自身，不递归）：chown 0:0 / && chmod 0755 /'
+    printf '%s\n' "$manual" '复查：ls -ldn / /overlay/upper；应为 0:0、drwxr-xr-x，然后重跑原安装命令。' >&2
+    if [ -n "${DDNSTO_FLOW_DIR:-}" ]; then
+        printf '%s\n' "$manual" '复查：ls -ldn / /overlay/upper；确认后重新执行原命令。' > "$DDNSTO_FLOW_DIR/manual"
+    fi
+    ddnsto_flow_error E_ROOT_MANUAL '已识别根目录权限异常；系统级修改需要人工执行' '请阅读手动修复命令；脚本未修改根目录或配置'
+    return 2
+)
+
 ddnsto_luci_select() {
     LUCI_LEGACY=0
     LUCI_APP_PATH="openwrt/luci-app-ddnsto.$pkg_ext"

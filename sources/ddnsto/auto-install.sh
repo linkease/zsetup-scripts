@@ -12,7 +12,9 @@ ddnsto_flow_error() {
         printf '%s\n' "$1" "$2" "$3" > "$DDNSTO_FLOW_DIR/reason"
         printf 'error=%s\n' "$1" >> "$DDNSTO_FLOW_DIR/events.log"
     fi
-    printf 'DDNSTO [%s]：%s。%s\n' "$1" "$2" "$3" >&2
+    if [ "${DDNSTO_FLOW_SUMMARY:-0}" != 1 ]; then
+        printf 'DDNSTO [%s]：%s。%s\n' "$1" "$2" "$3" >&2
+    fi
     return 2
 }
 
@@ -91,7 +93,10 @@ ddnsto_flow_finish() {
         if [ -f "$DDNSTO_FLOW_DIR/reason" ]; then
             { IFS= read -r flow_code; IFS= read -r flow_reason; IFS= read -r flow_next; } < "$DDNSTO_FLOW_DIR/reason"
         fi
-        printf 'DDNSTO [%s]：%s\n' "$flow_code" "$flow_reason" >&2
+        printf '\n===== 安装结果 =====\nDDNSTO [%s]：%s\n' "$flow_code" "$flow_reason" >&2
+        if [ "$flow_state" = checking ] && [ -f "$DDNSTO_FLOW_DIR/checks.txt" ]; then
+            sed -n '/^\[.*\] blocked/p' "$DDNSTO_FLOW_DIR/checks.txt" >&2
+        fi
         if [ -f "$DDNSTO_FLOW_DIR/protection" ]; then
             IFS= read -r flow_protection < "$DDNSTO_FLOW_DIR/protection" || flow_protection=
             printf '检查详情：%s\n' "$flow_protection" >&2
@@ -101,10 +106,12 @@ ddnsto_flow_finish() {
             starting) printf '%s\n' '当前状态：安装成功，启动失败；配置保留，请检查服务日志。' >&2 ;;
             installing) printf '%s\n' '当前状态：安装未完成；恢复已由平台执行器尝试，需检查残留状态。' >&2 ;;
             *) printf '%s\n' '当前状态：未确认安装完成；未自动换绑或卸载。' >&2 ;; esac
-        printf '下一步：%s\n' "$flow_next" >&2
+        printf '\n===== 下一步 =====\n%s\n' "$flow_next" >&2
+        [ ! -f "$DDNSTO_FLOW_DIR/manual" ] || cat "$DDNSTO_FLOW_DIR/manual" >&2
     fi
     printf 'exit_code=%s\n' "$flow_rc" >> "$DDNSTO_FLOW_DIR/events.log"
     printf '脱敏诊断记录：%s/events.log\n' "$DDNSTO_FLOW_DIR" >&2
+    [ ! -f "$DDNSTO_FLOW_DIR/checks.txt" ] || printf '详细自检记录：%s/checks.txt\n' "$DDNSTO_FLOW_DIR" >&2
     exit "$flow_rc"
 }
 
@@ -113,6 +120,7 @@ ddnsto_flow_finish() {
 ddnsto_ensure_entry() {
     set +x
     umask 077
+    DDNSTO_FLOW_SUMMARY=1
     # mktemp creates the private destination, never reuse an inherited path.
     if [ "${detected_platform:-}" = asus ]; then
         ddnsto_asus_storage || { ddnsto_flow_error E_STORAGE '华硕受保护存储不可用' '请检查 /jffs 挂载，不要放宽目录权限'; exit 12; }
@@ -127,6 +135,17 @@ ddnsto_ensure_entry() {
     trap 'exit 143' TERM
     ddnsto_flow_note checking
     printf '%s\n' 'DDNSTO：正在检查并安装，请稍候…' >&2
+    if type ddnsto_doctor_collect >/dev/null 2>&1; then
+        DOCTOR_LOG=$DDNSTO_FLOW_DIR/checks.log
+        printf '%s\n' 'DDNSTO：正在自检环境与历史安装问题…' >&2
+        if ! ddnsto_doctor_collect > "$DDNSTO_FLOW_DIR/checks.txt" 2>&1; then
+            if [ ! -f "$DDNSTO_FLOW_DIR/reason" ]; then
+                ddnsto_flow_error E_PREFLIGHT '自检发现阻塞项，尚未执行修复或安装' '请查看下列阻塞项；完整证据在详细自检记录中' || :
+            fi
+            exit 2
+        fi
+        printf '%s\n' 'DDNSTO：检查通过后将按需修复本客户端服务，期间可能短暂停止 DDNSTO。'
+    fi
     ( set -e; ddnsto_ensure_preflight; ddnsto_ensure_execute "$@" ) >/dev/null 2>&1 &
     flow_child=$!
     flow_rc=0; wait "$flow_child" || flow_rc=$?

@@ -1,5 +1,6 @@
 param([Parameter(ValueFromRemainingArguments=$true)][string[]]$InstallerArguments)
 $ErrorActionPreference = 'Stop'
+$script:DDNSTOInstallerVersion = '@@INSTALLER_VERSION@@'
 $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 try {

@@ -50,9 +50,17 @@ ddnsto_asus_channel() (
     printf '%s\n' "$channel"
 )
 
-# Reviewed CDN bytes on 2026-11-10. These URLs are mutable, so a changed
+# Reviewed CDN bytes on 2026-12-09. These URLs are mutable, so a changed
 # package must fail verification until a new installer reviews its pin.
 # Output: URL, plugin version, .valid marker, byte size, SHA-256.
+ddnsto_asus_version() {
+    case "$1" in
+        armsoft) printf '%s\n' @@asus.armsoft_client_version@@ ;;
+        rogsoft|mtksoft|ipq32soft|ipq64soft|qcasoft) printf '%s\n' @@asus.client_version@@ ;;
+        *) return 2 ;;
+    esac
+}
+
 ddnsto_asus_package() (
     case "$1" in
         rogsoft) marker=hnd size=@@asus.rogsoft_size@@ sha=@@asus.rogsoft_sha256@@ ;;
@@ -63,5 +71,6 @@ ddnsto_asus_package() (
         qcasoft) marker=qca size=@@asus.qcasoft_size@@ sha=@@asus.qcasoft_sha256@@ ;;
         *) return 2 ;;
     esac
-    printf '%s\n' "https://asusgo.koolcenter.com/$1/ddnsto/ddnsto.tar.gz" @@asus.client_version@@ "$marker" "$size" "$sha"
+    version=$(ddnsto_asus_version "$1") || return 2
+    printf '%s\n' "https://asusgo.koolcenter.com/$1/ddnsto/ddnsto.tar.gz" "$version" "$marker" "$size" "$sha"
 )

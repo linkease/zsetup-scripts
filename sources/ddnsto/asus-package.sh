@@ -60,7 +60,7 @@ ddnsto_asus_extract() (
     pins=$(ddnsto_asus_package "$channel") || return 2
     set -f
     set -- $pins
-    [ "$#" = 5 ] && [ "$2" = 4.2.8 ] || return 2
+    [ "$#" = 5 ] && [ "$2" = "$(ddnsto_asus_version "$channel")" ] || return 2
     version=$2 marker=$3
     case "$channel:$arch" in
         armsoft:armv7l) binary=ddnsto ;;

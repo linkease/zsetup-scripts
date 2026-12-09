@@ -38,7 +38,7 @@ ddnsto_entry_wait() (
     ( set -e; "$@" )
     ddnsto_rc=$?
     if [ "$ddnsto_rc" != 0 ]; then
-        printf 'DDNSTO：阶段“%s”失败（退出码 %s）；下一步：根据上方错误检查网络或诊断记录后重试。\n' "$ddnsto_stage" "$ddnsto_rc" >&2
+        printf 'DDNSTO：阶段“%s”已停止（退出码 %s）；下一步请按上方处理指引操作。\n' "$ddnsto_stage" "$ddnsto_rc" >&2
     fi
     exit "$ddnsto_rc"
 )

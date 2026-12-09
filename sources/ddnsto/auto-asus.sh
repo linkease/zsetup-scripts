@@ -82,6 +82,7 @@ ddnsto_asus_native() {
 }
 
 ddnsto_asus_fetch() {
+    ASUS_FETCH_FAILURE=E_DOWNLOAD
     package_facts=$(ddnsto_asus_package "$ASUS_CHANNEL") || return 2
     set -- "$1" $package_facts
     asus_output=$1 asus_url=$2 asus_size=$5 asus_digest=$6
@@ -90,15 +91,23 @@ ddnsto_asus_fetch() {
         # execution or silent fallback after a modern native download fails.
         ddnsto_asus_transport "$asus_url" "$asus_output" "$asus_size" || return 11
         [ "$(wc -c < "$asus_output")" -eq "$asus_size" ] &&
-            [ "$(ddnsto_asus_hash "$asus_output")" = "$asus_digest" ] || return 11
+            [ "$(ddnsto_asus_hash "$asus_output")" = "$asus_digest" ] || { ASUS_FETCH_FAILURE=E_PACKAGE_CHANGED; return 11; }
     else
-        ddnsto_asus_native || return $?
+        ddnsto_asus_native || { ASUS_FETCH_FAILURE=E_INSTALL_TOOL; return 11; }
         # The pinned native verifies digest AND exact size before publication.
         # No copy/privilege boundary follows this call: do not rehash the same
         # private file with a second implementation. Bootstrap trust and the
         # package-content validation in ddnsto_asus_extract remain unchanged.
-        "$ASUS_ZSETUP" download -o "$asus_output" --sha256 "$asus_digest" \
-            --size "$asus_size" --max-bytes "$asus_size" --min-free-bytes 8388608 "$asus_url" || return 11
+        # Do not expose arbitrary native stderr. Classify its fixed integrity
+        # diagnostic; only bounded static advice reaches the user/events.
+        if asus_fetch_message=$("$ASUS_ZSETUP" download -o "$asus_output" --sha256 "$asus_digest" \
+            --size "$asus_size" --max-bytes "$asus_size" --min-free-bytes 8388608 "$asus_url" 2>&1); then
+            unset asus_fetch_message
+        else
+            case "$asus_fetch_message" in *'integrity check failed'*) ASUS_FETCH_FAILURE=E_PACKAGE_CHANGED ;; esac
+            unset asus_fetch_message
+            return 11
+        fi
     fi
 }
 

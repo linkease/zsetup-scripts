@@ -97,32 +97,20 @@ ddnsto_openwrt() {
 # Do not remove existing packages first: opkg upgrade preserves dependency state.
 ddnsto_openwrt_apply_packages() {
     if [ "$package_manager" = opkg ]; then
-        if [ -f /www/luci-static/resources/luci.js ] && [ ! -f /usr/lib/lua/luci/cbi.lua ]; then
-            installer_package_command update update && installer_package_command install install luci-compat || status 'DDNSTO: luci-compat installation failed'
-        fi
-        ddnsto_has_runtime=0
-        if [ "${LUCI_LEGACY:-0}" = 1 ]; then
-            ddnsto_has_runtime=1
-        elif installer_package_command query "$transaction_dir/pm-query" list-installed luci-lua-runtime; then
-            while IFS= read -r ddnsto_query_line; do
-                case "$ddnsto_query_line" in 'luci-lua-runtime '*) ddnsto_has_runtime=1 ;; esac
-            done < "$transaction_dir/pm-query"
-        fi
-        if [ "$ddnsto_has_runtime" = 0 ]; then
-            installer_package_command update update && installer_package_command install install luci-lua-runtime || status 'DDNSTO: luci-lua-runtime installation failed'
-        fi
         for package in "$main_package" "$ui_package" "$language_package"; do
             [ "${LUCI_LEGACY:-0}:$package" != "1:$language_package" ] || continue
+            if [ "$package" != "$main_package" ] && ! ddnsto_luci_dependencies_ready; then
+                status 'DDNSTO：LuCI 系统依赖待人工处理，先完成客户端安装和启动。'; continue
+            fi
             installer_package_command install install --force-reinstall "$package_cache/$package" || return $?
         done
     else
-        if [ -f /www/luci-static/resources/luci.js ] && [ ! -f /usr/lib/lua/luci/cbi.lua ]; then
-            installer_package_command update update && installer_package_command add add luci-compat || status 'DDNSTO: luci-compat installation failed'
-        fi
-        if ! installer_package_command query "$transaction_dir/pm-query" info -e luci-lua-runtime >/dev/null 2>&1; then
-            installer_package_command update update && installer_package_command add add luci-lua-runtime || status 'DDNSTO: luci-lua-runtime installation failed'
-        fi
-        for package in "$main_package" "$ui_package" "$language_package"; do installer_package_command add add --allow-untrusted "$package_cache/$package" || return $?; done
+        for package in "$main_package" "$ui_package" "$language_package"; do
+            if [ "$package" != "$main_package" ] && ! ddnsto_luci_dependencies_ready; then
+                status 'DDNSTO：LuCI 系统依赖待人工处理，先完成客户端安装和启动。'; continue
+            fi
+            installer_package_command add add --allow-untrusted "$package_cache/$package" || return $?
+        done
     fi
 
     installer_exec_native "$ZSETUP_BIN" run -- "${DDNSTO_OPENWRT_BIN_PATH:-/usr/sbin/ddnstod}" -v || return $?

@@ -1,4 +1,20 @@
 # Companion UI is independent of the running client's version and identity.
+ddnsto_luci_dependencies_ready() {
+    ow_packages=$(ddnsto_ow_packages) || return 2
+    ddnsto_ow_has_package block-mount || return 2
+    [ "${LUCI_LEGACY:-0}" = 1 ] || ddnsto_ow_has_package luci-lua-runtime || return 2
+    [ -s /usr/lib/lua/luci/cbi.lua ]
+}
+
+ddnsto_luci_dependency_help() {
+    luci_dependencies='block-mount'
+    [ "${LUCI_LEGACY:-0}" = 1 ] || luci_dependencies="$luci_dependencies luci-lua-runtime"
+    [ -s /usr/lib/lua/luci/cbi.lua ] || luci_dependencies="$luci_dependencies luci-compat"
+    case "$package_manager" in opkg) luci_command="opkg install $luci_dependencies" ;; apk) luci_command="apk add $luci_dependencies" ;; *) return 2 ;; esac
+    ddnsto_flow_error E_LUCI_DEPENDENCY 'LuCI 系统依赖缺失或损坏，未自动安装系统组件；客户端无需重装' "手动处理：$luci_command；再用包管理器检查包记录，test -s /usr/lib/lua/luci/cbi.lua，最后重跑原命令；不关闭依赖或签名检查"
+    return 2
+}
+
 ddnsto_luci_note() {
     [ -z "${DDNSTO_FLOW_DIR:-}" ] || printf 'luci=%s\n' "$1" >> "$DDNSTO_FLOW_DIR/events.log"
 }
@@ -54,6 +70,7 @@ ddnsto_luci_repair() (
     ddnsto_openwrt_prepare || return $?
     ddnsto_ensure_ow_account || return $?
     ddnsto_luci_scan || return $?
+    ddnsto_luci_dependencies_ready || { ddnsto_luci_dependency_help; return 2; }
     luci_before=$(ddnsto_ensure_ow_version) || return 2
     cp -p "$config" "$transaction_dir/luci-original-config" || return 12
     installer_package_cache "luci-$LUCI_LEGACY" "$arch" || return $?
@@ -69,17 +86,6 @@ ddnsto_luci_repair() (
     done
     # Old LuCI ships CBI within luci-base/compat. Do not require a modern
     # split package merely because its name is absent in old firmware feeds.
-    if [ ! -s /usr/lib/lua/luci/cbi.lua ]; then
-        case "$package_manager" in
-            opkg) installer_package_command install install luci-compat luci-lua-runtime ;;
-            apk) installer_package_command add add luci-compat luci-lua-runtime ;;
-        esac || {
-            ddnsto_flow_error E_LUCI_DEPENDENCY '无法补齐 LuCI Lua/CBI 兼容组件' '检查该固件的软件源是否提供 luci-compat 和 luci-lua-runtime；客户端无需重装'; return 2;
-        }
-        [ -s /usr/lib/lua/luci/cbi.lua ] || {
-            ddnsto_flow_error E_LUCI_DEPENDENCY '安装兼容组件后仍缺少 LuCI CBI 文件' '当前固件的 LuCI 兼容能力不足，请提供固件版本和包管理器记录'; return 2;
-        }
-    fi
     for luci_package do
         case "$package_manager" in
             opkg) installer_package_command install install --force-reinstall "$PACKAGE_CACHE/$luci_package.$pkg_ext" ;;

@@ -31,7 +31,7 @@ def render(root, config):
         for field, value in fields.items():
             if not isinstance(value, str):
                 raise ValueError('product values must be strings')
-            if field == 'client_version' or (platform == 'macos' and field == 'legacy_client_version') or (platform == 'linux' and field == 'zig_client_version'):
+            if field == 'client_version' or (platform == 'asus' and field == 'armsoft_client_version') or (platform == 'macos' and field == 'legacy_client_version') or (platform == 'linux' and field == 'zig_client_version'):
                 pattern = VERSION
             elif field == 'package_version':
                 pattern = re.escape(fields['client_version']) + r'-[1-9][0-9]{0,5}'
@@ -50,6 +50,12 @@ def render(root, config):
         raise ValueError('missing or unexpected product template')
     for path in sorted((source / 'templates').glob('*.in')):
         template = path.read_text()
+        if '@@DOCTOR@@' in template:
+            doctor_name = 'doctor.ps1' if path.name.endswith('.ps1.in') else 'doctor.sh'
+            doctor = (source / doctor_name).read_text()
+            if doctor_name == 'doctor.sh':
+                doctor = (source / 'portable-files.sh').read_text() + '\n' + doctor
+            template = template.replace('@@DOCTOR@@', doctor)
         shared_marker = '@@SHARED_BOOTSTRAP@@'
         if shared_marker in template:
             bootstrap = ROOT / 'lib' / ('bootstrap.ps1' if path.suffixes[-2:] == ['.ps1', '.in'] else 'bootstrap.sh')

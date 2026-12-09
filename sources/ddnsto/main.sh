@@ -9,6 +9,7 @@ ddnsto_entry_install() {
     else
         ddnsto_local_platform || return $?
     fi
+    if [ "$ACTION" = doctor ]; then ddnsto_doctor_entry; return $?; fi
     ddnsto_validate_platform_options || return $?
     ddnsto_business_environment_preflight || return $?
     if [ "$ACTION" = ensure ] && [ "$PLAN_ONLY" = 0 ]; then

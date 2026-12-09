@@ -64,7 +64,9 @@ ddnsto_recommended_version() {
         linux) printf '%s\n' 4.2.8 ;;
         openwrt) printf '%s\n' 4.2.8 ;;
         synology) printf '%s\n' 4.2.8 ;;
-        asus) printf '%s\n' 4.2.8 ;;
+        asus)
+            [ -n "${ASUS_CHANNEL:-}" ] || ddnsto_asus_facts || return $?
+            ddnsto_asus_version "$ASUS_CHANNEL" ;;
         *) return 11 ;;
     esac
 }

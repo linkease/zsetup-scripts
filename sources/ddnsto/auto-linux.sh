@@ -30,16 +30,8 @@ ddnsto_ensure_linux_account() {
 
 ddnsto_ensure_jq() {
     command -v jq >/dev/null 2>&1 && return 0
-    # Fixed dependency only, using configured system repositories. Never add a
-    # repository, update the OS, install unsigned packages or disable TLS.
-    if command -v apt-get >/dev/null 2>&1; then
-        "$ZSETUP_BIN" run -- env DEBIAN_FRONTEND=noninteractive apt-get -y --no-install-recommends install jq >/dev/null 2>&1 || return 2
-    elif command -v dnf >/dev/null 2>&1; then
-        "$ZSETUP_BIN" run -- dnf -y install jq >/dev/null 2>&1 || return 2
-    elif command -v yum >/dev/null 2>&1; then
-        "$ZSETUP_BIN" run -- yum -y install jq >/dev/null 2>&1 || return 2
-    else return 2; fi
-    command -v jq >/dev/null 2>&1
+    ddnsto_flow_error E_DEPENDENCY '缺少 jq；不会自动安装系统组件' '执行 --action doctor 获取当前系统的安装及验证命令'
+    return 2
 }
 
 ddnsto_ensure_linux_running() {
@@ -69,13 +61,13 @@ ddnsto_ensure_linux() {
             ddnsto_flow_error E_OWNERSHIP '现有安装不完整或不是可管理的安装' '请先检查安装来源和残留事务'; return 2;
         }
         ddnsto_ensure_jq || {
-            ddnsto_flow_error E_DEPENDENCY '无法从现有软件源补齐 jq，不能安全确认账号' '请用系统包管理器安装 jq 后重试'; return 2;
+            ddnsto_flow_error E_DEPENDENCY '缺少 jq，不能安全确认账号' '请用系统包管理器安装 jq 后重试'; return 2;
         }
         ddnsto_ensure_linux_account || return $?
         ensure_current=${SERVICE_OLD#versions/}
     elif [ -e "$SERVICE_CONFIG" ] || [ -L "$SERVICE_CONFIG" ]; then
         ddnsto_ensure_jq || {
-            ddnsto_flow_error E_DEPENDENCY '无法补齐 jq，不能安全迁移旧配置' '请检查系统包管理器和网络后重试'; return 2;
+            ddnsto_flow_error E_DEPENDENCY '缺少 jq，不能安全迁移旧配置' '请用系统包管理器安装 jq 后重试'; return 2;
         }
         SERVICE_APP=ddnsto; SERVICE_NAME=com.linkease.ddnstoshell.service
         SERVICE_UNIT=/etc/systemd/system/$SERVICE_NAME; SERVICE_BACKEND=systemd

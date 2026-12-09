@@ -366,7 +366,7 @@ _ddnsto_asus_prepare_runtime() (
 # Read-only fast path, called after main's storage preflight and snapshot.
 # No execution or sourcing of an installed hook; no new files or directories.
 ddnsto_asus_reusable() (
-    [ "$(ddnsto_asus_get ddnsto_version)" = @@asus.client_version@@ ] || return 1
+    [ "$(ddnsto_asus_get ddnsto_version)" = "$(ddnsto_asus_version "$ASUS_CHANNEL")" ] || return 1
     [ -L "$ASUS_STATE/current" ] || return 1
     runtime=$(readlink -f "$ASUS_STATE/current") || return 1
     case "$runtime" in "$ASUS_STATE"/*/runtime) ;; *) return 1 ;; esac
@@ -451,7 +451,7 @@ ddnsto_asus_install_plugin() (
         softcenter_module_ddnsto_install softcenter_module_ddnsto_name \
         softcenter_module_ddnsto_title softcenter_module_ddnsto_description; do
         case "$key" in
-            *_version) value=@@asus.client_version@@ ;; *_install) value=1 ;;
+            *_version) value=$(ddnsto_asus_version "$ASUS_CHANNEL") || return 1 ;; *_install) value=1 ;;
             *_name) value=ddnsto ;; *_title) value=DDNSTO ;;
             *_description) value='DDNSTO remote access' ;;
         esac
