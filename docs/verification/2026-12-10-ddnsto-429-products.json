@@ -1,0 +1,154 @@
+[
+  {
+    "url": "https://fw.koolcenter.com/binary/ddnsto/linux-binary/ddnsto-standard-4.2.9.tar.gz",
+    "size": 16589123,
+    "sha256": "fccde60849f3eb78d51dce2716ae3d886088a057bee5abef9176fd59fc159a95",
+    "mirror_verification": [
+      {
+        "url": "https://fw0.koolcenter.com/binary/ddnsto/linux-binary/ddnsto-standard-4.2.9.tar.gz",
+        "matches": true
+      },
+      {
+        "url": "https://dl.istoreos.com/binary/ddnsto/linux-binary/ddnsto-standard-4.2.9.tar.gz",
+        "error": "HTTP Error 403: Forbidden"
+      }
+    ]
+  },
+  {
+    "url": "https://fw.koolcenter.com/binary/ddnsto/macOS/ddnsto_darwin_cli_4.2.9.tar.gz",
+    "size": 18016009,
+    "sha256": "cecd3c528d09e340486c1974908b1bd436063d1ef96817f02110d0d92bf1c6ed",
+    "mirror_verification": [
+      {
+        "url": "https://fw0.koolcenter.com/binary/ddnsto/macOS/ddnsto_darwin_cli_4.2.9.tar.gz",
+        "matches": true
+      },
+      {
+        "url": "https://dl.istoreos.com/binary/ddnsto/macOS/ddnsto_darwin_cli_4.2.9.tar.gz",
+        "error": "HTTP Error 403: Forbidden"
+      }
+    ]
+  },
+  {
+    "url": "https://fw.koolcenter.com/binary/ddnsto/synology/4.2.9-7/ddnsto_arm-dsm6.spk",
+    "size": 7731200,
+    "sha256": "394600fead1a8a77fc6a90f402f185cb4a5dd6dc947c0c7ddfc7dbca5ac96e1c",
+    "info": "package=\"ddnsto\"\ndisplayname=\"Ddnsto\"\nversion=\"4.2.9-7\"\ndescription=\"Ddnsto 支持外网访问内网的网站，电脑桌面，文件存储。\"\nmaintainer=\"xiaobao\"\ndistributor=\"DDNSTO\"\ndistributor_url=\"https://web.ddnsto.com/\"\narch=\"rtd1296 armada38x armada375 armadaxp armada370 88f6282 88f6281 ipq806x armada37xx monaco\"\ndsmappname=\"com.App.ddnsto\"\nos_min_ver=\"6.0-5940\"\noffline_install=\"yes\"\nthirdparty=\"yes\"\nreloadui=\"yes\"\ndsmuidir=\"web\"\n",
+    "binaries": [
+      {
+        "name": "bin/ddnsto",
+        "size": 11337912,
+        "sha256": "44929089c4a09b20bbfb936de162b552f2f0f49228bd225ecb4b48ce176abc8c"
+      }
+    ],
+    "mirror_verification": [
+      {
+        "url": "https://fw0.koolcenter.com/binary/ddnsto/synology/4.2.9-7/ddnsto_arm-dsm6.spk",
+        "matches": true
+      },
+      {
+        "url": "https://dl.istoreos.com/binary/ddnsto/synology/4.2.9-7/ddnsto_arm-dsm6.spk",
+        "error": "HTTP Error 403: Forbidden"
+      }
+    ]
+  },
+  {
+    "url": "https://fw.koolcenter.com/binary/ddnsto/synology/4.2.9-7/ddnsto_arm-dsm7.spk",
+    "size": 7731200,
+    "sha256": "95a4700e9b97392918ba191ebad1887559789aeb4f00936272aa9241aadd970d",
+    "info": "package=\"ddnsto\"\ndisplayname=\"Ddnsto\"\nversion=\"4.2.9-7\"\ndescription=\"Ddnsto 支持外网访问内网的网站，电脑桌面，文件存储。\"\nmaintainer=\"xiaobao\"\ndistributor=\"DDNSTO\"\ndistributor_url=\"https://web.ddnsto.com/\"\narch=\"rtd1296 armada38x armada375 armadaxp armada370 88f6282 88f6281 ipq806x armada37xx monaco\"\ndsmappname=\"com.App.ddnsto\"\nos_min_ver=\"7.0-41890\"\noffline_install=\"yes\"\nthirdparty=\"yes\"\nreloadui=\"yes\"\ndsmuidir=\"web\"\n",
+    "binaries": [
+      {
+        "name": "bin/ddnsto",
+        "size": 11337912,
+        "sha256": "44929089c4a09b20bbfb936de162b552f2f0f49228bd225ecb4b48ce176abc8c"
+      }
+    ],
+    "mirror_verification": [
+      {
+        "url": "https://fw0.koolcenter.com/binary/ddnsto/synology/4.2.9-7/ddnsto_arm-dsm7.spk",
+        "matches": true
+      },
+      {
+        "url": "https://dl.istoreos.com/binary/ddnsto/synology/4.2.9-7/ddnsto_arm-dsm7.spk",
+        "error": "HTTP Error 403: Forbidden"
+      }
+    ]
+  },
+  {
+    "url": "https://fw.koolcenter.com/binary/ddnsto/synology/4.2.9-7/ddnsto_x86-dsm6.spk",
+    "size": 8151040,
+    "sha256": "7499c2ca7be79ee7d28e5d820b9594c8dea65a816d8598ac19beb0e145d17714",
+    "info": "package=\"ddnsto\"\ndisplayname=\"Ddnsto\"\nversion=\"4.2.9-7\"\ndescription=\"Ddnsto 支持外网访问内网的网站，电脑桌面，文件存储。\"\nmaintainer=\"xiaobao\"\ndistributor=\"DDNSTO\"\ndistributor_url=\"https://web.ddnsto.com/\"\narch=\"apollolake avoton braswell broadwell broadwellnk bromolow cedarview denverton dockerx64 geminilake grantley kvmx64 purley v1000 x86 x86_64\"\ndsmappname=\"com.App.ddnsto\"\nos_min_ver=\"6.0-5940\"\noffline_install=\"yes\"\nthirdparty=\"yes\"\nreloadui=\"yes\"\ndsmuidir=\"web\"\n",
+    "binaries": [
+      {
+        "name": "bin/ddnsto",
+        "size": 11854008,
+        "sha256": "19054916466a997300a21c5ff80695f31208e48759c1d38168c02e014a1b5338"
+      }
+    ],
+    "mirror_verification": [
+      {
+        "url": "https://fw0.koolcenter.com/binary/ddnsto/synology/4.2.9-7/ddnsto_x86-dsm6.spk",
+        "matches": true
+      },
+      {
+        "url": "https://dl.istoreos.com/binary/ddnsto/synology/4.2.9-7/ddnsto_x86-dsm6.spk",
+        "error": "HTTP Error 403: Forbidden"
+      }
+    ]
+  },
+  {
+    "url": "https://fw.koolcenter.com/binary/ddnsto/synology/4.2.9-7/ddnsto_x86-dsm7.spk",
+    "size": 8151040,
+    "sha256": "40522b3df3a042ef694ae4710606a6bdd78cfae30cb411fd7a1967c0c3ea85f0",
+    "info": "package=\"ddnsto\"\ndisplayname=\"Ddnsto\"\nversion=\"4.2.9-7\"\ndescription=\"Ddnsto 支持外网访问内网的网站，电脑桌面，文件存储。\"\nmaintainer=\"xiaobao\"\ndistributor=\"DDNSTO\"\ndistributor_url=\"https://web.ddnsto.com/\"\narch=\"apollolake avoton braswell broadwell broadwellnk bromolow cedarview denverton dockerx64 geminilake grantley kvmx64 purley v1000 x86 x86_64\"\ndsmappname=\"com.App.ddnsto\"\nos_min_ver=\"7.0-41890\"\noffline_install=\"yes\"\nthirdparty=\"yes\"\nreloadui=\"yes\"\ndsmuidir=\"web\"\n",
+    "binaries": [
+      {
+        "name": "bin/ddnsto",
+        "size": 11854008,
+        "sha256": "19054916466a997300a21c5ff80695f31208e48759c1d38168c02e014a1b5338"
+      }
+    ],
+    "mirror_verification": [
+      {
+        "url": "https://fw0.koolcenter.com/binary/ddnsto/synology/4.2.9-7/ddnsto_x86-dsm7.spk",
+        "matches": true
+      },
+      {
+        "url": "https://dl.istoreos.com/binary/ddnsto/synology/4.2.9-7/ddnsto_x86-dsm7.spk",
+        "error": "HTTP Error 403: Forbidden"
+      }
+    ]
+  },
+  {
+    "url": "https://fw.koolcenter.com/binary/ddnsto/windows/ddnsto_windows_cli_4.2.9.zip",
+    "size": 4322070,
+    "sha256": "2964086a5496be2de0dd8249d2e404bf73918cc238b09bb288c3734a9dd698eb",
+    "mirror_verification": [
+      {
+        "url": "https://fw0.koolcenter.com/binary/ddnsto/windows/ddnsto_windows_cli_4.2.9.zip",
+        "matches": true
+      },
+      {
+        "url": "https://dl.istoreos.com/binary/ddnsto/windows/ddnsto_windows_cli_4.2.9.zip",
+        "error": "HTTP Error 403: Forbidden"
+      }
+    ]
+  },
+  {
+    "url": "https://fw.koolcenter.com/binary/ddnsto/windows/ddnsto_windows_gui_4.2.9.zip",
+    "size": 5368027,
+    "sha256": "d934c5bee83fdcc404736ad30e595362c326389ce6675858d7da4386bec6d9ad",
+    "mirror_verification": [
+      {
+        "url": "https://fw0.koolcenter.com/binary/ddnsto/windows/ddnsto_windows_gui_4.2.9.zip",
+        "matches": true
+      },
+      {
+        "url": "https://dl.istoreos.com/binary/ddnsto/windows/ddnsto_windows_gui_4.2.9.zip",
+        "error": "HTTP Error 403: Forbidden"
+      }
+    ]
+  }
+]

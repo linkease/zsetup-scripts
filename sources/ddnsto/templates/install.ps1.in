@@ -670,9 +670,10 @@ function Confirm-DDNSTORunning($Binary) {
     # Caller supplies the managed executable path, never a path inferred from a
     # potentially unrelated process. Do not collect command lines or client logs.
     $previous = $null
+    $stableSamples = 0
     try {
         if (-not [IO.Path]::IsPathRooted($Binary)) { throw 'missing trusted path' }
-        for ($i = 0; $i -lt 4; $i++) {
+        for ($i = 0; $i -lt 18; $i++) {
             Start-Sleep -Seconds 1
             $task = Get-DDNSTOTask
             $directory = [IO.Path]::GetDirectoryName($Binary)
@@ -684,11 +685,18 @@ function Confirm-DDNSTORunning($Binary) {
             if ($task.State -ne 'Running' -or -not (Test-DDNSTOTaskAction $task $expected)) { throw 'task mismatch' }
             $processes = @(Get-CimInstance -ClassName Win32_Process -Filter "Name = 'ddnsto_cli.x86_64.exe'" -Property ProcessId,CreationDate,ExecutablePath -ErrorAction Stop |
                 Where-Object { [string]::Equals($_.ExecutablePath, $Binary, [StringComparison]::OrdinalIgnoreCase) })
+            # A canonical scheduled PowerShell launcher can be Running before
+            # its client child appears. Allow at most 15 initial observations;
+            # after the first child, disappearance/respawn is still a failure.
+            if ($processes.Count -eq 0 -and $null -eq $previous -and $i -lt 14) { continue }
             if ($processes.Count -ne 1 -or -not $processes[0].CreationDate -or $processes[0].ProcessId -le 0) { throw 'unknown process' }
             $current = '{0}:{1}' -f $processes[0].ProcessId, ([datetime]$processes[0].CreationDate).ToUniversalTime().Ticks
             if ($null -ne $previous -and $current -cne $previous) { throw 'process restarted' }
             $previous = $current
+            $stableSamples++
+            if ($stableSamples -eq 4) { return }
         }
+        throw 'client startup timeout'
     } catch {
         Stop-DDNSTOError 5 '本地进程稳定性检查失败' '未确认稳定运行' '检查计划任务与客户端权限，排查进程退出或重启后重试'
     }

@@ -1,6 +1,6 @@
 ﻿# Generated from templates/install.ps1.in and platform-releases.json; edit those sources, then run scripts/build-entrypoints.py.
 # Engineering candidate. Automatic zsetup bootstrap; native canary pending.
-param([string]$Token = '', [string]$TokenFile = '', [string]$Version = '4.2.8',
+param([string]$Token = '', [string]$TokenFile = '', [string]$Version = '4.2.9',
       [string]$InstallDir = "$env:ProgramData\DDNSTO", [string]$Platform = 'auto',
       [string]$Method = 'auto', [switch]$Plan, [string]$Action = 'ensure',
       [ValidateSet('production', 'test')][string]$Environment = 'production', [switch]$SwitchEnvironment)
@@ -385,7 +385,7 @@ function Get-DDNSTODiagnosticPointer {
 }
 
 function Invoke-DDNSTOEntry {
-    param([string]$Token = '', [string]$TokenFile = '', [string]$Version = '4.2.8',
+    param([string]$Token = '', [string]$TokenFile = '', [string]$Version = '4.2.9',
           [string]$InstallDir = "$env:ProgramData\DDNSTO", [string]$Platform = 'auto',
           [string]$Method = 'auto', [switch]$Plan, [string]$Action = 'ensure',
           [ValidateSet('production', 'test')][string]$Environment = 'production', [switch]$SwitchEnvironment)
@@ -415,7 +415,7 @@ function Invoke-DDNSTOEntry {
 }
 
 function Invoke-DDNSTOEntryCore {
-    param([string]$Token = '', [string]$TokenFile = '', [string]$Version = '4.2.8',
+    param([string]$Token = '', [string]$TokenFile = '', [string]$Version = '4.2.9',
           [string]$InstallDir = "$env:ProgramData\DDNSTO", [string]$Platform = 'auto',
           [string]$Method = 'auto', [switch]$Plan, [string]$Action = 'ensure',
           [ValidateSet('production', 'test')][string]$Environment = 'production', [switch]$SwitchEnvironment)
@@ -442,11 +442,11 @@ function Invoke-DDNSTOEntryCore {
     if ($Plan) {
         if ($Action -notin @('ensure', 'install')) { throw 'DDNSTO: -Plan requires ensure or install' }
         if ($Token -or $TokenFile) { throw 'DDNSTO: -Plan does not accept credentials' }
-        if ($Version -ne '4.2.8') { throw 'DDNSTO: no pinned artifact for requested version' }
+        if ($Version -ne '4.2.9') { throw 'DDNSTO: no pinned artifact for requested version' }
         if ((Get-DDNSTOHostArchitecture) -ne 'AMD64') { throw 'DDNSTO: unsupported architecture; requires Windows x64' }
         # No admin check, download, token file read, directory or task creation.
         return @('facts_source=local-preflight', 'platform=windows', 'arch=x86_64',
-            'client_version=4.2.8', 'zsetup_channel=zsetup/stable-windows',
+            'client_version=4.2.9', 'zsetup_channel=zsetup/stable-windows',
             'zsetup_min_version=0.5.0',
             'native_status=requires-admin-task-preflight', 'docker_installable=false',
             "business_environment=$Environment", 'installation_performed=false')
@@ -547,7 +547,7 @@ function Assert-DDNSTOEnvironmentCapability($Binary, $Environment, [switch]$Swit
     if ($Environment -eq 'test' -or $SwitchEnvironment) {
         # Only the reviewed, pinned binary is certified for assignment. Version
         # strings alone do not prove a historic/custom build implements it.
-        if ((Get-FileHash -LiteralPath $Binary -Algorithm SHA256).Hash -ine '5ef383feb22857dd3cbfe8b60f49018218855c1b67e778d27e34ba702f64aa8d') {
+        if ((Get-FileHash -LiteralPath $Binary -Algorithm SHA256).Hash -ine 'e5f60a12a1e634449614b997373469c150e2d6f4c503b20d578b62e458a9400f') {
             Stop-DDNSTOError 2 'E_ENV_CAPABILITY：客户端不在已审核的业务环境支持范围' '原安装保留' '使用推荐的 Windows CLI 安装包；不强制降级'
         }
     }
@@ -595,11 +595,11 @@ function Get-DDNSTOManagedState($InstallDir) {
 # Uninstall preserves all data except the managed executable and task. Reinstall
 # consumes that explicit retained state; configure changes only the top-level Token.
 function Invoke-DDNSTOLifecycle {
-    param([string]$InstallDir, [string]$Action, [string]$Token = '', [string]$TokenFile = '', [string]$Version = '4.2.8')
+    param([string]$InstallDir, [string]$Action, [string]$Token = '', [string]$TokenFile = '', [string]$Version = '4.2.9')
     Assert-DDNSTOPlatform
     if ($Action -notin @('uninstall', 'reinstall', 'configure')) { throw 'DDNSTO: unknown lifecycle action' }
     if ($Action -eq 'uninstall' -and ($Token -or $TokenFile)) { throw 'DDNSTO: this action preserves credentials' }
-    if ($Action -eq 'reinstall' -and $Version -ne '4.2.8') { throw 'DDNSTO: no pinned artifact for requested version' }
+    if ($Action -eq 'reinstall' -and $Version -ne '4.2.9') { throw 'DDNSTO: no pinned artifact for requested version' }
     $state = Get-DDNSTOManagedState $InstallDir
     if ($state -eq 'recovery-required') { throw 'DDNSTO: manual recovery from retained backup required' }
     if ($Action -eq 'reinstall' -and $state -ne 'retained') { throw 'DDNSTO: retained installation required' }
@@ -870,12 +870,12 @@ function Receive-DDNSTOCandidate($Work, $Version) {
     Write-DDNSTODiagnosticEvent 'download'
     $zsetup = Get-DDNSTOZsetup $Work
     $archive = Join-Path $Work 'client.zip'
-    & $zsetup download -o $archive --sha256 5b09cf2be048e1592668b8b5fed922206849b35f9fe6469122b0460aeee64688 "https://fw.koolcenter.com/binary/ddnsto/windows/ddnsto_windows_cli_$Version.zip" | Out-Null
+    & $zsetup download -o $archive --sha256 2964086a5496be2de0dd8249d2e404bf73918cc238b09bb288c3734a9dd698eb "https://fw.koolcenter.com/binary/ddnsto/windows/ddnsto_windows_cli_$Version.zip" | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'DDNSTO: zsetup download or checksum verification failed' }
     $extract = Join-Path $Work 'extract'
     Expand-Archive -LiteralPath $archive -DestinationPath $extract
     $candidate = Join-Path $extract 'ddnsto_cli.x86_64.exe'
-    if ((Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash -ine '5ef383feb22857dd3cbfe8b60f49018218855c1b67e778d27e34ba702f64aa8d') {
+    if ((Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash -ine 'e5f60a12a1e634449614b997373469c150e2d6f4c503b20d578b62e458a9400f') {
         throw 'DDNSTO: client checksum mismatch'
     }
     return $candidate
@@ -932,9 +932,10 @@ function Confirm-DDNSTORunning($Binary) {
     # Caller supplies the managed executable path, never a path inferred from a
     # potentially unrelated process. Do not collect command lines or client logs.
     $previous = $null
+    $stableSamples = 0
     try {
         if (-not [IO.Path]::IsPathRooted($Binary)) { throw 'missing trusted path' }
-        for ($i = 0; $i -lt 4; $i++) {
+        for ($i = 0; $i -lt 18; $i++) {
             Start-Sleep -Seconds 1
             $task = Get-DDNSTOTask
             $directory = [IO.Path]::GetDirectoryName($Binary)
@@ -946,11 +947,18 @@ function Confirm-DDNSTORunning($Binary) {
             if ($task.State -ne 'Running' -or -not (Test-DDNSTOTaskAction $task $expected)) { throw 'task mismatch' }
             $processes = @(Get-CimInstance -ClassName Win32_Process -Filter "Name = 'ddnsto_cli.x86_64.exe'" -Property ProcessId,CreationDate,ExecutablePath -ErrorAction Stop |
                 Where-Object { [string]::Equals($_.ExecutablePath, $Binary, [StringComparison]::OrdinalIgnoreCase) })
+            # A canonical scheduled PowerShell launcher can be Running before
+            # its client child appears. Allow at most 15 initial observations;
+            # after the first child, disappearance/respawn is still a failure.
+            if ($processes.Count -eq 0 -and $null -eq $previous -and $i -lt 14) { continue }
             if ($processes.Count -ne 1 -or -not $processes[0].CreationDate -or $processes[0].ProcessId -le 0) { throw 'unknown process' }
             $current = '{0}:{1}' -f $processes[0].ProcessId, ([datetime]$processes[0].CreationDate).ToUniversalTime().Ticks
             if ($null -ne $previous -and $current -cne $previous) { throw 'process restarted' }
             $previous = $current
+            $stableSamples++
+            if ($stableSamples -eq 4) { return }
         }
+        throw 'client startup timeout'
     } catch {
         Stop-DDNSTOError 5 '本地进程稳定性检查失败' '未确认稳定运行' '检查计划任务与客户端权限，排查进程退出或重启后重试'
     }
@@ -1024,13 +1032,13 @@ function Get-DDNSTOClientVersion($Path) {
     }
 }
 function Invoke-DDNSTOInstall {
-    param([string]$Token = '', [string]$TokenFile = '', [string]$Version = '4.2.8', [string]$InstallDir, [string]$Action = 'ensure',
+    param([string]$Token = '', [string]$TokenFile = '', [string]$Version = '4.2.9', [string]$InstallDir, [string]$Action = 'ensure',
           [ValidateSet('production', 'test')][string]$Environment = 'production', [switch]$SwitchEnvironment)
     if ($Action -notin @('ensure', 'install', 'update')) { throw 'DDNSTO: unknown action' }
     if ($SwitchEnvironment -and $Action -eq 'install') { Stop-DDNSTOError 2 'E_ENV_SWITCH_ACTION：显式 install 不切换环境' '未修改安装' '使用 ensure/update 与 -SwitchEnvironment' }
     if ($Action -eq 'update' -and ($Token -or $TokenFile)) { throw 'DDNSTO: update preserves existing Token; do not supply credentials' }
     Assert-DDNSTOPlatform
-    if ($Version -ne '4.2.8') { throw 'DDNSTO: no pinned artifact for requested version' }
+    if ($Version -ne '4.2.9') { throw 'DDNSTO: no pinned artifact for requested version' }
     if (-not [IO.Path]::IsPathRooted($InstallDir)) { throw 'DDNSTO: installation path must be absolute' }
     Assert-DDNSTOSafePaths $InstallDir
     $currentEnvironment = Assert-DDNSTOBusinessEnvironment $InstallDir $Environment -SwitchEnvironment:$SwitchEnvironment

@@ -58,6 +58,16 @@ ddnsto_linux_environment() {
 
 ddnsto_linux_environment_capability() {
     [ "${BUSINESS_ENV:-production}" = test ] || [ "${SWITCH_ENVIRONMENT:-0}" = 1 ] || return 0
+    # Packed reviewed clients do not retain a searchable plaintext marker.
+    # Use zsetup's checksum and the compiled product identity without executing
+    # the client. Keep the historical marker check for previously supported bytes.
+    if command -v ddnsto_linux_assignment_sha >/dev/null 2>&1; then
+        business_expected_sha=$(ddnsto_linux_assignment_sha) || business_expected_sha=
+        if [ -n "$business_expected_sha" ] && [ -n "${ZSETUP_BIN:-}" ]; then
+            business_actual_sha=$("$ZSETUP_BIN" checksum "$1" 2>/dev/null) || business_actual_sha=
+            [ "$business_actual_sha" != "$business_expected_sha" ] || return 0
+        fi
+    fi
     # This is only a fail-closed negative capability check on already verified
     # product bytes, not a substitute for the pinned digest/source review.
     # Do not run a client to test network selection: even a probe could bind it.
@@ -97,7 +107,7 @@ ddnsto_managed_rewrite_unit() {
     installer_service_quote_unit
 }
 
-# Only the reviewed 4.2.8 client defines this local health protocol. Historical
+# The reviewed 4.2.8 and 4.2.9 clients define this local health protocol. Historical
 # explicit version overrides retain the upstream systemd health checks.
 ddnsto_service_health() {
     if command -v ddnsto_linux_current_variant >/dev/null 2>&1 &&
@@ -108,7 +118,7 @@ ddnsto_service_health() {
     if [ "${DDNSTO_ENSURE_ACTIVE:-0}" = 1 ]; then
         ddnsto_ensure_linux_running || return 13
     fi
-    [ "${version_num:-}" = 4.2.8 ] || return 0
+    case "${version_num:-}" in 4.2.8|4.2.9) ;; *) return 0 ;; esac
     managed_health_attempt=0
     while [ "$managed_health_attempt" -lt 5 ]; do
         if ddnsto_managed_health_probe; then return 0; fi

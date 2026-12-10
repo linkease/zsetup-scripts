@@ -126,7 +126,7 @@ ddnsto_synology_ensure_locked() (
         existing=1
         ddnsto_synology_account || exit $?
         ddnsto_synology_version || { ddnsto_flow_error E_VERSION '无法识别当前套件版本' '请检查套件中心，不会强制覆盖'; exit 2; }
-        order=$(ddnsto_version_order "$syno_release" 4.2.8) || exit 2
+        order=$(ddnsto_version_order "$syno_release" 4.2.9) || exit 2
         if [ "$order" = 1 ] || { [ "$order" = 0 ] && [ "$syno_revision" -ge 7 ]; }; then need_install=0; fi
     elif [ -e "$syno_config" ] || [ -e "$syno_pkg/target" ] || [ -L "$syno_pkg/target" ]; then
         ddnsto_flow_error E_OWNERSHIP '发现未登记的群晖套件残留' '请在套件中心检查，不会覆盖原配置'; exit 2
@@ -144,7 +144,7 @@ ddnsto_synology_ensure_locked() (
             ddnsto_synology_account || exit $?
             cmp -s "$syno_config" "$syno_work/config.before.json" || { ddnsto_flow_error E_CONFIG '下载期间配置已改变' '请重新执行，不会覆盖修改'; exit 2; }
             ddnsto_synology_version || exit 2
-            order=$(ddnsto_version_order "$syno_release" 4.2.8) || exit 2
+            order=$(ddnsto_version_order "$syno_release" 4.2.9) || exit 2
             [ "$order" != 1 ] && { [ "$order" != 0 ] || [ "$syno_revision" -le 7 ]; } || {
                 ddnsto_flow_error E_VERSION '下载期间已安装版本变更' '请重新执行，不会降级'; exit 2;
             }
@@ -157,7 +157,7 @@ ddnsto_synology_ensure_locked() (
             ddnsto_flow_error E_PACKAGE 'DSM 套件安装失败，未自动卸载或删除配置' "请检查套件中心；私有备份目录：$syno_work"; exit 11;
             }
         fi
-        ddnsto_synology_version && [ "$syno_version" = 4.2.8-7 ] || {
+        ddnsto_synology_version && [ "$syno_version" = 4.2.9-7 ] || {
             ddnsto_flow_error E_PACKAGE '套件版本未达到预期' '请检查套件中心安装记录'; exit 11;
         }
         if [ "$existing" = 1 ]; then

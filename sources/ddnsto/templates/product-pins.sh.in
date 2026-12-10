@@ -106,3 +106,13 @@ ddnsto_pinned_sha() {
         *) printf '%s\n' "DDNSTO: no pinned artifact for $1; use a reviewed newer installer" >&2; return 11 ;;
     esac
 }
+
+# Exact reviewed product identities also cover packed binaries without readable
+# assignment markers. This is capability evidence, not a version-string bypass.
+ddnsto_linux_assignment_sha() {
+    case "${arch:-}" in
+        x86_64) printf '%s\n' @@linux.standard_x86_64_sha256@@ ;;
+        aarch64) printf '%s\n' @@linux.standard_aarch64_sha256@@ ;;
+        *) return 11 ;;
+    esac
+}

@@ -11,10 +11,10 @@ ddnsto_process_product_metadata() {
             PROCESS_VERSION=$(ddnsto_pinned_version standard linux) || return 11
             PROCESS_PRODUCT_PATH="linux-binary/ddnsto-standard-$PROCESS_VERSION.tar.gz"
             PROCESS_DIGEST=$(ddnsto_pinned_sha "$PROCESS_PRODUCT_PATH") || return 11
-            PROCESS_DOWNLOAD_BYTES=16757733
+            PROCESS_DOWNLOAD_BYTES=16589123
             case "$arch" in
-                x86_64) PROCESS_EXPANDED_BYTES=4547748 ;;
-                aarch64) PROCESS_EXPANDED_BYTES=11075768 ;;
+                x86_64) PROCESS_EXPANDED_BYTES=4373324 ;;
+                aarch64) PROCESS_EXPANDED_BYTES=11141304 ;;
             esac ;;
         zig:x86_64|zig:aarch64)
             PROCESS_VERSION=4.2.1
@@ -61,9 +61,9 @@ ddnsto_pinned_package_sizes() {
 }
 ddnsto_recommended_version() {
     case "$1" in
-        linux) printf '%s\n' 4.2.8 ;;
+        linux) printf '%s\n' 4.2.9 ;;
         openwrt) printf '%s\n' 4.2.8 ;;
-        synology) printf '%s\n' 4.2.8 ;;
+        synology) printf '%s\n' 4.2.9 ;;
         asus)
             [ -n "${ASUS_CHANNEL:-}" ] || ddnsto_asus_facts || return $?
             ddnsto_asus_version "$ASUS_CHANNEL" ;;
@@ -73,7 +73,7 @@ ddnsto_recommended_version() {
 
 ddnsto_pinned_version() {
     case "${2:-openwrt}:$1" in
-        linux:standard) printf '%s\n' 4.2.8 ;;
+        linux:standard) printf '%s\n' 4.2.9 ;;
         openwrt:standard|openwrt:lite) printf '%s\n' 4.2.8 ;;
         *) printf '%s\n' 'DDNSTO: unknown pinned variant' >&2; return 11 ;;
     esac
@@ -82,7 +82,7 @@ ddnsto_pinned_version() {
 ddnsto_pinned_sha() {
     case "$1" in
         openwrt/backup/luci-app-ddnsto.ipk) printf '%s\n' 2fb3a2a437ca5df57afada872158d38e82efac55e75c10d8c83872b430469375 ;;
-        linux-binary/ddnsto-standard-4.2.8.tar.gz) printf '%s\n' 3bf7ada14448b5aa04afa171e497f85d0b8bb4adcf2209991e52ef5826d4e975 ;;
+        linux-binary/ddnsto-standard-4.2.9.tar.gz) printf '%s\n' fccde60849f3eb78d51dce2716ae3d886088a057bee5abef9176fd59fc159a95 ;;
         openwrt/lite-apk/4.2.8/ddnsto_aarch64.apk) printf '%s\n' aaf16937cad6373849ad1d1f15d64b9a085a55d4f44778c2458997fb2af0b65d ;;
         openwrt/lite-apk/4.2.8/ddnsto_arm.apk) printf '%s\n' 2834dfe9fe683d6dfffed8b73a71a7d84867789fbd8537fe3e21f8ea7e4e8c6b ;;
         openwrt/lite-apk/4.2.8/ddnsto_mipsel.apk) printf '%s\n' 91cfe44983494d3efea407fe5bd4ee5c76e227e821cd5729684ef92f46d3043e ;;
@@ -104,5 +104,15 @@ ddnsto_pinned_sha() {
         openwrt/standard/4.2.8/ddnsto_mipsel.ipk) printf '%s\n' 0afd87b8a17db1616b73e64625badd7eae714cf1bcdb963cc46038b8288a0553 ;;
         openwrt/standard/4.2.8/ddnsto_x86_64.ipk) printf '%s\n' d2965019064df274cea7a04433aabeb767a4b49502f724d61aa26adf641eda63 ;;
         *) printf '%s\n' "DDNSTO: no pinned artifact for $1; use a reviewed newer installer" >&2; return 11 ;;
+    esac
+}
+
+# Exact reviewed product identities also cover packed binaries without readable
+# assignment markers. This is capability evidence, not a version-string bypass.
+ddnsto_linux_assignment_sha() {
+    case "${arch:-}" in
+        x86_64) printf '%s\n' f37bbf799eb5bb07278468ee95cb0afa7a45cf579d7c8dbbd236a804e36c3cf2 ;;
+        aarch64) printf '%s\n' 5ef11827a5837c3141dee288cfcc32c2456210558ba76f5c8b5a849e91fe4df0 ;;
+        *) return 11 ;;
     esac
 }

@@ -137,11 +137,11 @@ ddnsto_linux_metadata() {
         archive_name=${PROCESS_PRODUCT_PATH##*/}
         return 0
     fi
-    version_num=${DDNSTO_VERSION:-4.2.8}
+    version_num=${DDNSTO_VERSION:-4.2.9}
     case "$version_num" in ''|*[!0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._+-]*) ddnsto_error 'invalid DDNSTO_VERSION'; return 2 ;; esac
     status "[2/4] Checking DDNSTO standard $version_num ($arch)..."
     archive_name="ddnsto-standard-$version_num.tar.gz"
-    if [ "$version_num" = 4.2.8 ]; then
+    if [ "$version_num" = 4.2.9 ]; then
         digest=$(ddnsto_pinned_sha "linux-binary/$archive_name") || return $?
         return 0
     fi

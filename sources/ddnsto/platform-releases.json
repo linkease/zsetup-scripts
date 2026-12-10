@@ -2,16 +2,18 @@
   "schema_version": 1,
   "platforms": {
     "linux": {
-      "client_version": "4.2.8",
+      "client_version": "4.2.9",
       "zig_client_version": "4.2.1",
-      "standard_download_size": "16757733",
-      "standard_x86_64_installed_size": "4547748",
-      "standard_aarch64_installed_size": "11075768",
+      "standard_download_size": "16589123",
+      "standard_x86_64_installed_size": "4373324",
+      "standard_aarch64_installed_size": "11141304",
       "zig_x86_64_download_size": "752664",
       "zig_x86_64_sha256": "76e21cb89b623ae57ac928380d2fce3c51b502c04a4b58f36bb59ab5cdd3ca5d",
       "zig_aarch64_download_size": "1483696",
       "zig_aarch64_sha256": "032e14eae082515f355b2199518b68f506fe7579eb22e58238f48a0bc6fab520",
-      "linux_binary_ddnsto_standard_tar_gz_sha256": "3bf7ada14448b5aa04afa171e497f85d0b8bb4adcf2209991e52ef5826d4e975"
+      "linux_binary_ddnsto_standard_tar_gz_sha256": "fccde60849f3eb78d51dce2716ae3d886088a057bee5abef9176fd59fc159a95",
+      "standard_x86_64_sha256": "f37bbf799eb5bb07278468ee95cb0afa7a45cf579d7c8dbbd236a804e36c3cf2",
+      "standard_aarch64_sha256": "5ef11827a5837c3141dee288cfcc32c2456210558ba76f5c8b5a849e91fe4df0"
     },
     "openwrt": {
       "client_version": "4.2.8",
@@ -80,24 +82,24 @@
       "openwrt_standard_ddnsto_x86_64_ipk_sha256": "d2965019064df274cea7a04433aabeb767a4b49502f724d61aa26adf641eda63"
     },
     "macos": {
-      "client_version": "4.2.8",
+      "client_version": "4.2.9",
       "legacy_client_version": "4.2.1",
       "legacy_arm64_sha256": "42b1daf64fcbec4b99623d0585ed80b7184d9f7b25772b5929957ba9de37afa6",
       "legacy_amd64_sha256": "6bc92030748aed5ec639eddf543c5b68c9a8efdca83147e10db4e30a9f4edb51",
-      "archive_sha256": "8bb1e102160c8e52f670839051ca341f0a083720634da79c2142a1de6d13f446"
+      "archive_sha256": "cecd3c528d09e340486c1974908b1bd436063d1ef96817f02110d0d92bf1c6ed"
     },
     "windows": {
-      "client_version": "4.2.8",
-      "archive_sha256": "5b09cf2be048e1592668b8b5fed922206849b35f9fe6469122b0460aeee64688",
-      "binary_sha256": "5ef383feb22857dd3cbfe8b60f49018218855c1b67e778d27e34ba702f64aa8d"
+      "client_version": "4.2.9",
+      "archive_sha256": "2964086a5496be2de0dd8249d2e404bf73918cc238b09bb288c3734a9dd698eb",
+      "binary_sha256": "e5f60a12a1e634449614b997373469c150e2d6f4c503b20d578b62e458a9400f"
     },
     "synology": {
-      "client_version": "4.2.8",
-      "package_version": "4.2.8-7",
-      "arm_6_sha256": "b83750595c95db591be99eb06749a7a657597426d13e4b699bce4c0ad16c3e60",
-      "arm_7_sha256": "7286134081b518e5e339b60be7f51bc270979cbd4708998121f61e1d08470ad9",
-      "x86_6_sha256": "9f3409198a7794212931e044c095a3133489c1241320f2fb45acea0c08011f03",
-      "x86_7_sha256": "2842ea8b3b191528ccd8bf0f0600c99de540a56812531fe8b3fa4aacdde3fb87"
+      "client_version": "4.2.9",
+      "package_version": "4.2.9-7",
+      "arm_6_sha256": "394600fead1a8a77fc6a90f402f185cb4a5dd6dc947c0c7ddfc7dbca5ac96e1c",
+      "arm_7_sha256": "95a4700e9b97392918ba191ebad1887559789aeb4f00936272aa9241aadd970d",
+      "x86_6_sha256": "7499c2ca7be79ee7d28e5d820b9594c8dea65a816d8598ac19beb0e145d17714",
+      "x86_7_sha256": "40522b3df3a042ef694ae4710606a6bdd78cfae30cb411fd7a1967c0c3ea85f0"
     },
     "asus": {
       "client_version": "4.2.9",

@@ -148,9 +148,9 @@ ddnsto_business_environment_preflight() {
     fi
     case "$detected_platform" in
         linux)
-            [ -z "${DDNSTO_VERSION:-}" ] || [ "$DDNSTO_VERSION" = 4.2.8 ] || {
-                ddnsto_error 'E_ENV_VERSION：测试业务环境仅验证 4.2.8 assignment 协议；未修改设备'; return 2;
-            }
+            case "${DDNSTO_VERSION:-}" in ''|4.2.8|4.2.9) ;; *)
+                ddnsto_error 'E_ENV_VERSION：测试业务环境仅验证 4.2.8/4.2.9 assignment 协议；未修改设备'; return 2 ;;
+            esac
             command -v jq >/dev/null 2>&1 || { ddnsto_error 'E_ENV_DEPENDENCY：测试业务环境需要 jq，请先安装系统 jq；未修改设备'; return 2; }
             return 0 ;;
         openwrt) env_reason='已发布 procd 模板仅传入 Token/index，未提供服务器 assignment 配置入口' ;;
@@ -288,10 +288,10 @@ ddnsto_plan() {
     native_status=executor-unavailable client_version=unavailable
     case "$detected_platform:$arch" in
         linux:x86_64|linux:aarch64)
-            [ "${DDNSTO_VERSION:-4.2.8}" = 4.2.8 ] || { ddnsto_error 'no pinned artifact for requested version'; return 2; }
+            [ "${DDNSTO_VERSION:-4.2.9}" = 4.2.9 ] || { ddnsto_error 'no pinned artifact for requested version'; return 2; }
             [ "$VERIFY_STATUS" = 0 ] || { ddnsto_error '--verify-status is only supported on OpenWrt'; return 2; }
             native_status=requires-service-preflight
-            client_version=${DDNSTO_VERSION:-4.2.8}
+            client_version=${DDNSTO_VERSION:-4.2.9}
             if [ "$FORCE_VERSION" = lite ]; then
                 ddnsto_process_product_metadata zig || return $?
                 client_version=$PROCESS_VERSION

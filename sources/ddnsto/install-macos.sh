@@ -565,7 +565,7 @@ ddnsto_doctor_entry() (
     return "$doctor_rc"
 )
 
-VERSION=${DDNSTO_VERSION:-4.2.8}
+VERSION=${DDNSTO_VERSION:-4.2.9}
 INSTALL_DIR=${DDNSTO_INSTALL_DIR:-$HOME/.local/bin}
 CONFIG_DIR=${DDNSTO_CONFIG_DIR:-$HOME/Library/Application Support/DDNSTO}
 AGENTS_DIR=${DDNSTO_LAUNCH_AGENTS_DIR:-$HOME/Library/LaunchAgents}
@@ -636,7 +636,7 @@ while [ "$#" -gt 0 ]; do
         --env=*) BUSINESS_ENV=${1#--env=}; shift ;;
         --switch-environment) SWITCH_ENVIRONMENT=1; shift ;;
         --plan) PLAN_ONLY=1; shift ;;
-        --help|-h) printf '%s\n' 'Usage: install-macos.sh [--plan] [--action ensure|install|update|status|start|stop|restart|repair|uninstall|configure] [--platform auto|macos] [--method auto|native] [--token TOKEN | --token-file FILE] [--version 4.2.8]' '默认 ensure：自动安装、升级或启动同账号服务，保留配置和设备身份，不降级。请传入 Token，不提供交互菜单。' 'configure 显式更换 Token；uninstall 保留配置和身份。'; exit 0 ;;
+        --help|-h) printf '%s\n' 'Usage: install-macos.sh [--plan] [--action ensure|install|update|status|start|stop|restart|repair|uninstall|configure] [--platform auto|macos] [--method auto|native] [--token TOKEN | --token-file FILE] [--version 4.2.9]' '默认 ensure：自动安装、升级或启动同账号服务，保留配置和设备身份，不降级。请传入 Token，不提供交互菜单。' 'configure 显式更换 Token；uninstall 保留配置和身份。'; exit 0 ;;
         *) fail 'unknown argument' ;;
     esac
 done
@@ -657,7 +657,7 @@ if [ "$ACTION" != install ] && [ "$ACTION" != ensure ]; then
     [ "$PLAN_ONLY" = 0 ] || fail '--plan cannot be combined with service actions'
 fi
 case "$(uname -m)" in x86_64|amd64) member=ddnsto_cli.amd64 ;; arm64|aarch64) member=ddnsto_cli.arm64 ;; *) fail 'unsupported macOS architecture' ;; esac
-[ "$VERSION" = 4.2.8 ] || fail 'no pinned artifact for requested version'
+[ "$VERSION" = 4.2.9 ] || fail 'no pinned artifact for requested version'
 if [ "$PLAN_ONLY" = 1 ]; then
     [ -z "$TOKEN$TOKEN_FILE" ] || fail '--plan does not accept credentials'
     printf '%s\n' 'facts_source=local-preflight' 'platform=macos' "arch=${member#ddnsto_cli.}" \
@@ -672,7 +672,7 @@ if [ "$ACTION" = ensure ] && [ "$PLAN_ONLY" = 0 ]; then
     printf '%s\n' 'DDNSTO：后续事务将复核账号；必要时短暂重启本客户端服务。'
 fi
 if [ "$ACTION" = ensure ]; then default_install=1; ACTION=install; fi
-archive_sha=8bb1e102160c8e52f670839051ca341f0a083720634da79c2142a1de6d13f446
+archive_sha=cecd3c528d09e340486c1974908b1bd436063d1ef96817f02110d0d92bf1c6ed
 ZSETUP_BIN=${ZSETUP_BIN:-}
 for tool in launchctl tar sed grep stat shasum awk; do command -v "$tool" >/dev/null || fail "缺少依赖：$tool"; done
 uid=$(id -u)
