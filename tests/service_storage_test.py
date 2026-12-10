@@ -23,6 +23,8 @@ import time
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+DDNSTO_RELEASE = json.loads((ROOT / 'sources/ddnsto/platform-releases.json').read_text())['platforms']['linux']
+DDNSTO_VERSION = DDNSTO_RELEASE['client_version']
 
 
 def executable(path, body):
@@ -41,6 +43,13 @@ def jail(native, suite='/source/tests/service_storage_test.py'):
         for folder in ('usr', 'bin', 'lib', 'lib64', 'proc', 'dev', 'source', 'tools',
                        'fixtures', 'root', 'opt', 'tmp', 'var/tmp', 'etc/systemd/system', 'run/systemd/system'):
             (root / folder).mkdir(parents=True, exist_ok=True)
+        # /usr/bin/awk is an alternatives symlink on Debian/Ubuntu. /etc is
+        # private in this jail, so preserve that command's real target there.
+        awk = Path('/usr/bin/awk')
+        if awk.is_symlink() and str(awk.readlink()).startswith('/etc/alternatives/'):
+            target = root / str(awk.readlink()).lstrip('/')
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.symlink_to(awk.resolve())
         (root / 'tools/zsetup').touch()
         (root / 'etc/os-release').write_text('ID=ubuntu\nVERSION_ID="22.04"\n')
         if os.geteuid() == 0:
@@ -200,7 +209,7 @@ if [ "$1" = /proc/111/exe ]; then printf '%s\n' "$TEST_EXPECTED_EXEC"; else exec
                 home = case / 'home'; home.mkdir()
                 unit = Path('/etc/systemd/system') / f'com.linkease.{"ddnstoshell" if app == "ddnsto" else "linkeasedaemon"}.service'
                 base = f'https://127.0.0.1:{server.server_address[1]}/binary'
-                versions = ('4.2.8',) if app == 'ddnsto' else ('1.0.0', '2.0.0', '3.0.0')
+                versions = (DDNSTO_VERSION,) if app == 'ddnsto' else ('1.0.0', '2.0.0', '3.0.0')
                 for version in versions:
                     stream = io.BytesIO()
                     with tarfile.open(fileobj=stream, mode='w:gz') as tar:
@@ -229,9 +238,9 @@ if [ "$1" = /proc/111/exe ]; then printf '%s\n' "$TEST_EXPECTED_EXEC"; else exec
                           if app == 'ddnsto'
                           else ROOT / 'apps/linkease/0.1.9/installer.sh')
                 if app == 'ddnsto':
-                    fixture_archive = Handler.bodies['/binary/ddnsto/linux-binary/ddnsto-standard-4.2.8.tar.gz']
+                    fixture_archive = Handler.bodies[f'/binary/ddnsto/linux-binary/ddnsto-standard-{DDNSTO_VERSION}.tar.gz']
                     source = script.read_text()
-                    official = '3bf7ada14448b5aa04afa171e497f85d0b8bb4adcf2209991e52ef5826d4e975'
+                    official = DDNSTO_RELEASE['linux_binary_ddnsto_standard_tar_gz_sha256']
                     assert official in source
                     script = case / 'ddnsto-install.sh'
                     script.write_text(source.replace(official, hashlib.sha256(fixture_archive).hexdigest()))
@@ -253,12 +262,12 @@ if [ "$1" = /proc/111/exe ]; then printf '%s\n' "$TEST_EXPECTED_EXEC"; else exec
                     'TEST_STABLE':str(stable), 'TEST_NATIVE':native,
                     'ZSETUP_INSTALL_PREFIX':str(prefix), 'TEST_UNIT':str(unit), 'TEST_ACTIONS':str(case / 'actions'),
                     'TEST_RUN_PATH':str(case / 'run-path'),
-                    'TEST_EXPECTED_EXEC':str(prefix / 'versions' / ('4.2.8' if app == 'ddnsto' else '1.0.0') / 'bin' / app),
+                    'TEST_EXPECTED_EXEC':str(prefix / 'versions' / (DDNSTO_VERSION if app == 'ddnsto' else '1.0.0') / 'bin' / app),
                     'TEST_STOPPED':str(case / 'stopped'), 'TEST_DISABLED':str(case / 'disabled'),
                     'TEST_CURRENT_DDNSTO':'1' if app == 'ddnsto' else '0'}
-                default_version = '4.2.8' if app == 'ddnsto' else '1.0.0'
-                mutation_version = '4.2.8' if app == 'ddnsto' else '2.0.0'
-                latest_version = '4.2.8' if app == 'ddnsto' else '3.0.0'
+                default_version = DDNSTO_VERSION if app == 'ddnsto' else '1.0.0'
+                mutation_version = DDNSTO_VERSION if app == 'ddnsto' else '2.0.0'
+                latest_version = DDNSTO_VERSION if app == 'ddnsto' else '3.0.0'
                 def run(version=default_version, changes=None, extra=(), mode='ready'):
                     args = ['--token', (changes or {}).get('TEST_TOKEN', 'fixture-token')] if app == 'ddnsto' else ['--version', version]
                     command = [native,'install',app,'--foreground','--'] if mode == 'indexed' else ['sh',str(script)]
@@ -366,7 +375,7 @@ if [ "$1" = /proc/111/exe ]; then printf '%s\n' "$TEST_EXPECTED_EXEC"; else exec
                     third = run(latest_version); assert third.returncode == 0, third
                     assert sorted(p.name for p in (prefix / 'versions').iterdir()) == ['2.0.0', '3.0.0']
                 else:
-                    assert sorted(p.name for p in (prefix / 'versions').iterdir()) == ['4.2.8']
+                    assert sorted(p.name for p in (prefix / 'versions').iterdir()) == [DDNSTO_VERSION]
                 bg_args=['--token','fixture-token'] if app=='ddnsto' else ['--version',latest_version]
                 background=subprocess.run([native,'install',app,'--background','--',*bg_args],env=env|{'DDNSTO_VERSION':latest_version},text=True,capture_output=True,timeout=10)
                 assert background.returncode==0,background

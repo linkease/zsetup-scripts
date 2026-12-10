@@ -26,8 +26,10 @@ class LinuxRunningUpgrade(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         digest = hashlib.sha256(Path(f.NATIVE).read_bytes()).hexdigest()
-        if digest != '9563b8442a75957792bb82a2d98a736142fc52be57dd2dc42005490096897617':
-            raise RuntimeError('requires reviewed 0.5.0 core')
+        stable = json.loads((ROOT / 'apps/zsetup/config.json').read_text())['stable_zsetup']
+        published = next(a['sha256'] for a in stable['artifacts'] if a['arch'] == 'x86_64')
+        if digest not in {published, '9563b8442a75957792bb82a2d98a736142fc52be57dd2dc42005490096897617'}:
+            raise RuntimeError('requires published x86_64 core from apps config or reviewed 0.5.0')
 
     def setUp(self):
         f.ManagedLifecycle.setUp(self)
@@ -53,6 +55,8 @@ class LinuxRunningUpgrade(unittest.TestCase):
     def invoke(self, download_fail=False):
         sources = ['lib/install-storage.sh', 'lib/install-bounds.sh', 'lib/install-transaction.sh',
                    'lib/install-service.sh', 'sources/ddnsto/product-pins.sh',
+                   'sources/ddnsto/linux-storage.sh', 'sources/ddnsto/linux-product.sh',
+                   'sources/ddnsto/linux-zig-config.sh', 'sources/ddnsto/linux-zig-service.sh',
                    'sources/ddnsto/managed-cli.sh', 'sources/ddnsto/business.sh',
                    'sources/ddnsto/managed-service.sh', 'sources/ddnsto/auto-install.sh',
                    'sources/ddnsto/auto-linux.sh']
@@ -61,6 +65,10 @@ ZSETUP_BIN=$ZSETUP_TEST_NATIVE
 arch=x86_64; detected_platform=linux; ACTION=ensure
 DDNSTO_ENSURE_ACTIVE=1; ENSURE_TOKEN=old; TOKEN=old
 status() { :; }
+# This archive models a fixed 4.2.7 -> 4.2.8 transaction.
+ddnsto_pinned_version() { printf 4.2.8; }
+# Authenticate only the inert archive constructed by this fixture.
+ddnsto_pinned_sha() { [ "$1" = linux-binary/ddnsto-standard-4.2.8.tar.gz ] || return 11; printf '%s\n' "$FIXTURE_DIGEST"; }
 ddnsto_linux_metadata() { version_num=4.2.8; archive_name=fixture.tar.gz; digest=$FIXTURE_DIGEST; }
 ddnsto_download() { [ "$FAIL_DOWNLOAD" = 0 ] || return 11; cp "$FIXTURE_ARCHIVE" "$2"; }
 # This inert product has no HTTP daemon. The real ensure stability check still

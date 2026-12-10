@@ -186,7 +186,7 @@ ddnsto_ensure_linux
             native.write_text('#!/bin/sh\n[ "$1" = storage ] || exit 99\nprintf "true\\n"\n')
             native.chmod(0o755)
             script = ''.join(f'. "{ROOT}/{p}"\n' for p in (
-                'lib/install-transaction.sh', 'lib/install-service.sh',
+                'lib/install-storage.sh', 'lib/install-transaction.sh', 'lib/install-service.sh',
                 'sources/ddnsto/managed-service.sh', 'sources/ddnsto/linux-legacy.sh'))
             script += (ROOT / 'sources/ddnsto/linux-layout.sh').read_text().replace(
                 '/usr/local/bin/ddnsto', str(old_binary)).replace('/tmp/.ddnsto_boot.cfg', str(base / 'fallback-boot'))

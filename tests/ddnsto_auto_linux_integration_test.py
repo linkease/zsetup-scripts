@@ -28,6 +28,8 @@ class AutoLinux(unittest.TestCase):
 ZSETUP_BIN=$ZSETUP_TEST_NATIVE; detected_platform=linux; ACTION=ensure
 DDNSTO_ENSURE_ACTIVE=1; ENSURE_TOKEN=$1; TOKEN=$1; arch=x86_64
 status() { :; }
+# Keep the same/newer fixture independent of the public recommendation.
+ddnsto_pinned_version() { printf 4.2.8; }
 ddnsto_service_health() { ddnsto_ensure_linux_running; }
 # A same/newer version must not invoke any product installer.
 ddnsto_install() { printf 'UNEXPECTED_INSTALL'; return 99; }

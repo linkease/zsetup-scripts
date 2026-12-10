@@ -719,7 +719,7 @@ esac
         self.assertEqual(result.returncode, 0, result.stderr)
         log = (self.root / 'bootstrap.log').read_text()
         self.assertIn('/zsetup/stable-macos', log)
-        self.assertIn('/zsetup/0.6.5/zsetup-macos-aarch64', log)
+        self.assertIn('/zsetup/macos/0.6.5/zsetup-macos-aarch64', log)
 
     def test_maintained_entry_bootstraps_intel_mac(self):
         self.prepare_cold_bootstrap()

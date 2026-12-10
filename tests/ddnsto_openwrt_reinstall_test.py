@@ -12,7 +12,10 @@ import openwrt_lifecycle_test as fixture
 
 
 class Reinstall(unittest.TestCase):
-    setUp = fixture.OpenWrtLifecycleTests.setUp
+    def setUp(self):
+        if os.geteuid() != 0:
+            self.skipTest('requires root: retained config and ancestors must be root-owned; run this suite with sudo')
+        fixture.OpenWrtLifecycleTests.setUp(self)
 
     def test_printed_manual_rebind_backs_up_and_preserves_identity(self):
         source = (ROOT / 'sources/ddnsto/auto-openwrt.sh').read_text()

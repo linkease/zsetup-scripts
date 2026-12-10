@@ -7,6 +7,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[4] / 'sources/ddnsto'
 SCRIPT = '. "$BUSINESS"\n. "$CLI"\n. "$LAUNCHER"\n' + (ROOT / 'main.sh').read_text().removesuffix('main "$@"\n') + r'''
 ddnsto_local_platform() { detected_platform=$TEST_PLATFORM; }
+ddnsto_detect_platform() { detected_platform=$TEST_PLATFORM; }
 ddnsto_business_environment_preflight() { :; }
 id() { printf 0; }
 ddnsto_machine_locked() { printf 'LOCK\n'; "$@"; }
@@ -33,11 +34,11 @@ class EntryDispatch(unittest.TestCase):
         self.assertIn('manual', r.stdout)
         self.assertIn('Docker: explicit selection only', r.stdout)
 
-    def invoke(self, *args, platform='linux'):
+    def invoke(self, *args, platform='linux', installer_mode='1'):
         return subprocess.run(['sh', '-eu', '-c', SCRIPT, 'entry', *args],
             env=dict(os.environ, BUSINESS=str(ROOT / 'business.sh'), CLI=str(ROOT / 'managed-cli.sh'),
-                     LAUNCHER=str(ROOT.parents[2] / 'lib/install-launcher.sh'),
-                     TEST_PLATFORM=platform),
+                     LAUNCHER=str(ROOT.parents[1] / 'lib/install-launcher.sh'),
+                     TEST_PLATFORM=platform, ZSETUP_INSTALLER_MODE=installer_mode, ZSETUP_OS=platform, ZSETUP_PACKAGE_MANAGER='none'),
             text=True, capture_output=True)
 
     def test_explicit_docker_install_is_not_native_or_bootstrap(self):
@@ -49,6 +50,11 @@ class EntryDispatch(unittest.TestCase):
         for args, expected in [(('--plan',), 'DOCKER_PLAN\n'), (('--action', 'status'), 'DOCKER status  \n')]:
             r = self.invoke('--method', 'docker', *args)
             self.assertEqual((r.returncode, r.stdout), (0, expected), r.stderr)
+
+    def test_standalone_linux_lifecycle_bootstraps_verified_tool(self):
+        r = self.invoke('--action', 'status', installer_mode='0')
+        self.assertEqual(r.returncode, 99)
+        self.assertEqual(r.stdout, 'UNEXPECTED_BOOTSTRAP\n')
 
     def test_native_lifecycle_remains_offline(self):
         for platform in ['linux', 'openwrt']:

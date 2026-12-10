@@ -39,6 +39,7 @@ set -u
 . "$SOURCE/openwrt-lifecycle.sh"
 if [ -f "$SOURCE/service-management.sh" ]; then . "$SOURCE/service-management.sh"; fi
 ddnsto_local_platform() { detected_platform=$PLATFORM; package_manager=$PACKAGE_MANAGER; }
+ddnsto_detect_platform() { detected_platform=$PLATFORM; package_manager=$PACKAGE_MANAGER; }
 ddnsto_linux_preflight() {
     SUDO=; linux_service_name=com.linkease.ddnstoshell; linux_service_manager=$MANAGER
     linux_config_dir=$DDNSTO_LINUX_CONFIG_DIR; linux_config_file=$linux_config_dir/ddnsto-config.json
@@ -126,8 +127,9 @@ set -- --action "$ACTION" $EXTRA
             rc_update.chmod(0o755)
             result = subprocess.run(['sh', '-c', script], text=True, capture_output=True,
                 env=dict(os.environ, SOURCE=str(ROOT), FIXTURE=folder, PLATFORM=platform,
-                    LAUNCHER=str(ROOT.parents[2] / 'lib/install-launcher.sh'),
+                    LAUNCHER=str(ROOT.parents[1] / 'lib/install-launcher.sh'),
                     PATH=folder + os.pathsep + os.environ['PATH'],
+                    ZSETUP_INSTALLER_MODE='1', ZSETUP_OS=platform, ZSETUP_PACKAGE_MANAGER=package_manager,
                     MANAGER=manager, ACTION=action, FAIL=str(int(fail)), EXTRA=extra,
                     FOREIGN=str(int(foreign)), DROPINS=str(int(dropins)), SWAP_ON_ENABLE=str(int(swap_on_enable)),
                     PACKAGE_MANAGER=package_manager, OWNER=owner, PACKAGE_ERROR=str(int(package_error)),
