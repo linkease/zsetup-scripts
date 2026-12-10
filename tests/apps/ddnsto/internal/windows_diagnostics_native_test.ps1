@@ -30,7 +30,13 @@ try {
     $script:DDNSTODiagnostic=$log
     Write-DDNSTODiagnosticEvent 'started'
     Write-DDNSTODiagnosticEvent 'failed' 3
-    Assert ([IO.File]::ReadAllText($log.Path) -match '"event":"failed","code":3') 'native log not readable'
+    # The writer permits readers. A concurrent reader must also share Write
+    # with that existing handle; ReadAllText uses FileShare.Read and conflicts
+    # with the active writer on Windows, even within this same process.
+    $readerStream=[IO.File]::Open($log.Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::ReadWrite)
+    $reader=New-Object IO.StreamReader($readerStream)
+    try { $events=$reader.ReadToEnd() } finally { $reader.Dispose() }
+    Assert ($events -match '"event":"failed","code":3') 'native log not readable'
     Write-Output 'Windows diagnostic native ACL, directory collision and file writes passed'
 } finally {
     $log.Stream.Dispose(); $script:DDNSTODiagnostic=$null
