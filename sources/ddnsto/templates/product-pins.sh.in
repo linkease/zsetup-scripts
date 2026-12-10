@@ -35,6 +35,14 @@ ddnsto_process_product_metadata() {
 
 ddnsto_pinned_package_sizes() {
     case "$1" in
+        openwrt/lite/@@openwrt.zig_client_version@@/ddnsto_aarch64.ipk) printf '%s %s\n' @@openwrt.zig_aarch64_ipk_download_size@@ @@openwrt.zig_aarch64_ipk_installed_size@@ ;;
+        openwrt/lite-apk/@@openwrt.zig_client_version@@/ddnsto_aarch64.apk) printf '%s %s\n' @@openwrt.zig_aarch64_apk_download_size@@ @@openwrt.zig_aarch64_apk_installed_size@@ ;;
+        openwrt/lite/@@openwrt.zig_client_version@@/ddnsto_arm.ipk) printf '%s %s\n' @@openwrt.zig_arm_ipk_download_size@@ @@openwrt.zig_arm_ipk_installed_size@@ ;;
+        openwrt/lite-apk/@@openwrt.zig_client_version@@/ddnsto_arm.apk) printf '%s %s\n' @@openwrt.zig_arm_apk_download_size@@ @@openwrt.zig_arm_apk_installed_size@@ ;;
+        openwrt/lite/@@openwrt.zig_client_version@@/ddnsto_mipsel.ipk) printf '%s %s\n' @@openwrt.zig_mipsel_ipk_download_size@@ @@openwrt.zig_mipsel_ipk_installed_size@@ ;;
+        openwrt/lite-apk/@@openwrt.zig_client_version@@/ddnsto_mipsel.apk) printf '%s %s\n' @@openwrt.zig_mipsel_apk_download_size@@ @@openwrt.zig_mipsel_apk_installed_size@@ ;;
+        openwrt/lite/@@openwrt.zig_client_version@@/ddnsto_x86_64.ipk) printf '%s %s\n' @@openwrt.zig_x86_64_ipk_download_size@@ @@openwrt.zig_x86_64_ipk_installed_size@@ ;;
+        openwrt/lite-apk/@@openwrt.zig_client_version@@/ddnsto_x86_64.apk) printf '%s %s\n' @@openwrt.zig_x86_64_apk_download_size@@ @@openwrt.zig_x86_64_apk_installed_size@@ ;;
         openwrt/backup/luci-app-ddnsto.ipk) printf '%s %s\n' @@openwrt.legacy_luci_ipk_download_size@@ @@openwrt.legacy_luci_ipk_installed_size@@ ;;
         openwrt/standard/@@openwrt.client_version@@/ddnsto_aarch64.ipk) printf '%s %s\n' @@openwrt.openwrt_standard_ddnsto_aarch64_ipk_download_size@@ @@openwrt.openwrt_standard_ddnsto_aarch64_ipk_installed_size@@ ;;
         openwrt/standard/@@openwrt.client_version@@/ddnsto_arm.ipk) printf '%s %s\n' @@openwrt.openwrt_standard_ddnsto_arm_ipk_download_size@@ @@openwrt.openwrt_standard_ddnsto_arm_ipk_installed_size@@ ;;
@@ -74,6 +82,7 @@ ddnsto_recommended_version() {
 ddnsto_pinned_version() {
     case "${2:-openwrt}:$1" in
         linux:standard) printf '%s\n' @@linux.client_version@@ ;;
+        openwrt:zig) printf '%s\n' @@openwrt.zig_client_version@@ ;;
         openwrt:standard|openwrt:lite) printf '%s\n' @@openwrt.client_version@@ ;;
         *) printf '%s\n' 'DDNSTO: unknown pinned variant' >&2; return 11 ;;
     esac
@@ -81,6 +90,14 @@ ddnsto_pinned_version() {
 
 ddnsto_pinned_sha() {
     case "$1" in
+        openwrt/lite/@@openwrt.zig_client_version@@/ddnsto_aarch64.ipk) printf '%s\n' @@openwrt.zig_aarch64_ipk_sha256@@ ;;
+        openwrt/lite-apk/@@openwrt.zig_client_version@@/ddnsto_aarch64.apk) printf '%s\n' @@openwrt.zig_aarch64_apk_sha256@@ ;;
+        openwrt/lite/@@openwrt.zig_client_version@@/ddnsto_arm.ipk) printf '%s\n' @@openwrt.zig_arm_ipk_sha256@@ ;;
+        openwrt/lite-apk/@@openwrt.zig_client_version@@/ddnsto_arm.apk) printf '%s\n' @@openwrt.zig_arm_apk_sha256@@ ;;
+        openwrt/lite/@@openwrt.zig_client_version@@/ddnsto_mipsel.ipk) printf '%s\n' @@openwrt.zig_mipsel_ipk_sha256@@ ;;
+        openwrt/lite-apk/@@openwrt.zig_client_version@@/ddnsto_mipsel.apk) printf '%s\n' @@openwrt.zig_mipsel_apk_sha256@@ ;;
+        openwrt/lite/@@openwrt.zig_client_version@@/ddnsto_x86_64.ipk) printf '%s\n' @@openwrt.zig_x86_64_ipk_sha256@@ ;;
+        openwrt/lite-apk/@@openwrt.zig_client_version@@/ddnsto_x86_64.apk) printf '%s\n' @@openwrt.zig_x86_64_apk_sha256@@ ;;
         openwrt/backup/luci-app-ddnsto.ipk) printf '%s\n' @@openwrt.legacy_luci_ipk_sha256@@ ;;
         linux-binary/ddnsto-standard-@@linux.client_version@@.tar.gz) printf '%s\n' @@linux.linux_binary_ddnsto_standard_tar_gz_sha256@@ ;;
         openwrt/lite-apk/@@openwrt.client_version@@/ddnsto_aarch64.apk) printf '%s\n' @@openwrt.openwrt_lite_apk_ddnsto_aarch64_apk_sha256@@ ;;
@@ -113,6 +130,17 @@ ddnsto_linux_assignment_sha() {
     case "${arch:-}" in
         x86_64) printf '%s\n' @@linux.standard_x86_64_sha256@@ ;;
         aarch64) printf '%s\n' @@linux.standard_aarch64_sha256@@ ;;
+        *) return 11 ;;
+    esac
+}
+
+# Exact reviewed Zig binaries, independent of package-manager version labels.
+ddnsto_openwrt_zig_sha() {
+    case "$1" in
+        aarch64) printf '%s\n' @@openwrt.zig_aarch64_binary_sha256@@ ;;
+        arm|armv7) printf '%s\n' @@openwrt.zig_arm_binary_sha256@@ ;;
+        mipsel) printf '%s\n' @@openwrt.zig_mipsel_binary_sha256@@ ;;
+        x86_64) printf '%s\n' @@openwrt.zig_x86_64_binary_sha256@@ ;;
         *) return 11 ;;
     esac
 }

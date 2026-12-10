@@ -110,6 +110,17 @@ ddnsto_luci_repair() (
 )
 
 ddnsto_ensure_luci() {
+    if command -v ddnsto_openwrt_existing_zig >/dev/null 2>&1 && ddnsto_openwrt_existing_zig; then
+        luci_flash=$("$ZSETUP_BIN" storage / get available_bytes) || return 12
+        case "$luci_flash" in ''|*[!0-9]*) return 12 ;; esac
+        if [ "$luci_flash" -lt 8388608 ]; then
+            ddnsto_luci_note skipped_low_space
+            luci_notice="低空间模式：使用 Zig lite $(ddnsto_pinned_version zig)，下载缓存在内存中；闪存空间有限，未额外安装 LuCI 管理页面。"
+            printf '%s\n' "$luci_notice"
+            [ -z "${DDNSTO_FLOW_DIR:-}" ] || printf '%s\n' "$luci_notice" >> "$DDNSTO_FLOW_DIR/notice"
+            return 0
+        fi
+    fi
     ddnsto_luci_scan || return $?
     if ! ddnsto_ow_has_package luci-base && ! ddnsto_ow_has_package luci; then
         ddnsto_luci_note not_applicable

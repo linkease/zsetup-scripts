@@ -125,15 +125,49 @@ ddnsto_luci_select() {
     fi
 }
 
+# Bound flash cost to the reviewed package plus package database rewrites.
+# Download, extraction and package-manager scratch remain in verified tmpfs.
+ddnsto_openwrt_database_bytes() (
+    total=16384 # new package records, config and directory metadata
+    case "$package_manager" in
+        apk) set -- /lib/apk/db/installed /lib/apk/db/scripts.tar.gz /lib/apk/db/triggers /etc/apk/world ;;
+        opkg) set -- /usr/lib/opkg/status ;;
+        *) return 12 ;;
+    esac
+    for db do
+        [ ! -L "$db" ] || return 12
+        [ -e "$db" ] || continue
+        [ -f "$db" ] || return 12
+        size=$(wc -c < "$db") || return 12
+        set -f; set -- $size
+        [ "$#" = 1 ] || return 12
+        case "$1" in ''|*[!0-9]*) return 12 ;; esac
+        [ "$1" -le 8388608 ] || return 12
+        total=$((total + (($1 + 4095) / 4096) * 4096))
+    done
+    printf '%s\n' "$total"
+)
+
+ddnsto_openwrt_existing_zig() (
+    command -v ddnsto_openwrt_zig_sha >/dev/null 2>&1 || return 1
+    [ -n "${ZSETUP_BIN:-}" ] || return 1
+    zig_binary=${DDNSTO_OPENWRT_BIN_PATH:-/usr/sbin/ddnstod}
+    [ -f "$zig_binary" ] && [ ! -L "$zig_binary" ] || return 1
+    zig_expected=$(ddnsto_openwrt_zig_sha "$arch") || return 1
+    [ "$("$ZSETUP_BIN" checksum "$zig_binary" 2>/dev/null)" = "$zig_expected" ]
+)
+
 ddnsto_openwrt_budget() {
     version_num=$(ddnsto_pinned_version "$SELECTED_VERSION") || return $?
     version_folder=$SELECTED_VERSION
+    [ "$SELECTED_VERSION" != zig ] || version_folder=lite
     [ "$pkg_ext" != apk ] || version_folder="$version_folder-apk"
     relative_folder="openwrt/$version_folder/$version_num"
     main_package="ddnsto_$package_arch.$pkg_ext"
     ui_package="luci-app-ddnsto.$pkg_ext"
     language_package="luci-i18n-ddnsto-zh-cn.$pkg_ext"
     ddnsto_luci_select || return $?
+    if [ "$SELECTED_VERSION" = zig ]; then LUCI_APP_PATH=; LUCI_LANGUAGE_PATH=; fi
     OW_DOWNLOAD_BYTES=0; OW_EXPANDED_BYTES=0
     for ow_budget_path in "$relative_folder/$main_package" "$LUCI_APP_PATH" "$LUCI_LANGUAGE_PATH"; do
         [ -n "$ow_budget_path" ] || continue
@@ -154,10 +188,16 @@ ddnsto_openwrt_budget() {
         installer_space_budget 0 "$OW_EXPANDED_BYTES" 0 4194304 || return $?
         OW_REQUIRED_BYTES=$INSTALLER_REQUIRED_BYTES
     fi
+    if [ "$SELECTED_VERSION" = zig ]; then
+        [ "${OW_TMP_MODE:-0}" = 1 ] || return 12
+        OW_DATABASE_BYTES=$(ddnsto_openwrt_database_bytes) || return 12
+        OW_REQUIRED_BYTES=$((OW_EXPANDED_BYTES + OW_DATABASE_BYTES + 65536))
+        OW_LOWSPACE=1
+    fi
 }
 
 ddnsto_openwrt_plan() {
-    OW_TMP_MODE=0
+    OW_TMP_MODE=0; OW_LOWSPACE=0
     # Custom work paths retain their established persistent-storage contract.
     # Only a proven separate memory filesystem receives the split budget.
     if [ -z "${installer_work_dir:-${ZSETUP_WORK_DIR:-}}" ] &&
@@ -199,6 +239,27 @@ ddnsto_openwrt_plan() {
         else
             # The 4.2.8 exception means lite is not smaller on every architecture.
             SELECTED_VERSION=standard
+            ddnsto_openwrt_budget || return $?
+        fi
+    fi
+    if [ "$ow_available" -lt "$OW_REQUIRED_BYTES" ] && [ "$OW_TMP_MODE" = 1 ] &&
+        [ "${FORCE_VERSION:-}" != standard ]; then
+        # Fresh/retained installs may choose the reviewed small Zig package.
+        # Never downgrade a newer installed client to fit flash.
+        ow_zig_version=$(ddnsto_pinned_version zig) || return $?
+        ow_can_zig=1
+        if [ "${ACTION:-install}" = update ] && [ -z "${ensure_current:-}" ]; then
+            # Explicit update must identify its installed version too.
+            if command -v ddnsto_ensure_ow_version >/dev/null 2>&1; then
+                ensure_current=$(ddnsto_ensure_ow_version) || ow_can_zig=0
+            else ow_can_zig=0; fi
+        fi
+        if [ -n "${ensure_current:-}" ]; then
+            ow_order=$(ddnsto_version_order "$ensure_current" "$ow_zig_version") || return 2
+            [ "$ow_order" != 1 ] || ow_can_zig=0
+        fi
+        if [ "$ow_can_zig" = 1 ]; then
+            SELECTED_VERSION=zig
             ddnsto_openwrt_budget || return $?
         fi
     fi
@@ -258,6 +319,7 @@ ddnsto_openwrt_package_policy() {
     [ "$1" = ddnsto ] || return 2
     INSTALLER_DOWNLOAD_BYTES=0; INSTALLER_EXPANDED_BYTES=0; INSTALLER_FILE_COUNT=0
     INSTALLER_RESERVE=8388608
+    [ "${OW_LOWSPACE:-0}" != 1 ] || INSTALLER_RESERVE=65536
     INSTALLER_MAX_DOWNLOAD=$OW_DOWNLOAD_BYTES
     INSTALLER_MAX_EXPANDED=$OW_EXPANDED_BYTES
     INSTALLER_MAX_FILES=16

@@ -71,6 +71,7 @@ ddnsto_openwrt() {
     status "[2/4] Checking DDNSTO $SELECTED_VERSION version ($package_manager/$arch)..."
     version_num=$(ddnsto_pinned_version "$SELECTED_VERSION") || return $?
     version_folder=$SELECTED_VERSION
+    [ "$SELECTED_VERSION" != zig ] || version_folder=lite
     [ "$pkg_ext" != apk ] || version_folder="$version_folder-apk"
     relative_folder="openwrt/$version_folder/$version_num"
     status "      DDNSTO $version_num ($SELECTED_VERSION; memory and storage checked)"
@@ -83,6 +84,7 @@ ddnsto_openwrt() {
     ui_package="luci-app-ddnsto.$pkg_ext"
     language_package="luci-i18n-ddnsto-zh-cn.$pkg_ext"
     for package in "$main_package" "$ui_package" "$language_package"; do
+        if [ "${OW_LOWSPACE:-0}" = 1 ] && [ "$package" != "$main_package" ]; then continue; fi
         [ "${LUCI_LEGACY:-0}:$package" != "1:$language_package" ] || continue
         case "$package" in ddnsto_*) product_path="$relative_folder/$package" ;; *) product_path="openwrt/$package" ;; esac
         if [ "${LUCI_LEGACY:-0}:$package" = "1:$ui_package" ]; then product_path=openwrt/backup/luci-app-ddnsto.ipk; fi
@@ -98,6 +100,7 @@ ddnsto_openwrt() {
 ddnsto_openwrt_apply_packages() {
     if [ "$package_manager" = opkg ]; then
         for package in "$main_package" "$ui_package" "$language_package"; do
+        if [ "${OW_LOWSPACE:-0}" = 1 ] && [ "$package" != "$main_package" ]; then continue; fi
             [ "${LUCI_LEGACY:-0}:$package" != "1:$language_package" ] || continue
             if [ "$package" != "$main_package" ] && ! ddnsto_luci_dependencies_ready; then
                 status 'DDNSTO：LuCI 系统依赖待人工处理，先完成客户端安装和启动。'; continue
@@ -106,6 +109,7 @@ ddnsto_openwrt_apply_packages() {
         done
     else
         for package in "$main_package" "$ui_package" "$language_package"; do
+        if [ "${OW_LOWSPACE:-0}" = 1 ] && [ "$package" != "$main_package" ]; then continue; fi
             if [ "$package" != "$main_package" ] && ! ddnsto_luci_dependencies_ready; then
                 status 'DDNSTO：LuCI 系统依赖待人工处理，先完成客户端安装和启动。'; continue
             fi

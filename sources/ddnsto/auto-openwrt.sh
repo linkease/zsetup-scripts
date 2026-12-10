@@ -194,7 +194,11 @@ ddnsto_ensure_openwrt() {
             ddnsto_ow_reinstall_config || return $?
         fi
     fi
-    ddnsto_ensure_decision "$ensure_current" "$(ddnsto_pinned_version standard)" || return $?
+    ensure_ow_target=$(ddnsto_pinned_version standard) || return $?
+    if [ -n "$ensure_current" ] && command -v ddnsto_openwrt_existing_zig >/dev/null 2>&1 && ddnsto_openwrt_existing_zig; then
+        ensure_ow_target=$(ddnsto_pinned_version zig) || return $?
+    fi
+    ddnsto_ensure_decision "$ensure_current" "$ensure_ow_target" || return $?
     if [ "$ENSURE_ACTION" != start ]; then
         ddnsto_flow_note installing
         if [ "$ENSURE_ACTION" = install ]; then
@@ -212,7 +216,7 @@ ddnsto_ensure_ow_locked() {
     [ "${ACTION:-}" = update ] || return 0
     ddnsto_ensure_ow_account || return $?
     ensure_current=$(ddnsto_ensure_ow_version) || return 2
-    ensure_order=$(ddnsto_version_order "$ensure_current" "$(ddnsto_pinned_version standard)") || return 2
+    ensure_order=$(ddnsto_version_order "$ensure_current" "$(ddnsto_pinned_version "${SELECTED_VERSION:-standard}")") || return 2
     [ "$ensure_order" != 1 ] || {
         ddnsto_flow_error E_VERSION '执行期间已安装版本变为更高版本' '请重新执行；不会降级'; return 2;
     }

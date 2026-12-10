@@ -3,7 +3,7 @@
 `sources/ddnsto/platform-releases.json` 是原生一键安装的客户端推荐版本和产品摘要的唯一维护入口。
 覆盖 Linux、OpenWrt、macOS、Windows CLI、群晖和华硕。各平台可以使用不同版本。
 2026-12-10 的 0.4.4 候选将 Linux standard、macOS、Windows CLI 更新至 4.2.9，群晖更新至 4.2.9-7。
-OpenWrt 保持 4.2.8；华硕现代渠道为 4.2.9、armsoft 为 4.2.8；独立裸 Zig 仍为 4.2.1。
+OpenWrt 常规包保持 4.2.8，0.4.5 新增低空间 Zig lite 4.2.2 回退；华硕现代渠道为 4.2.9、armsoft 为 4.2.8；独立裸 Zig 仍为 4.2.1。
 具体产品与测试发布证据见 [4.2.9 更新记录](verification/2026-12-10-ddnsto-release-429.md)，候选不等于正式上线。
 
 ## 更新方式
@@ -47,7 +47,7 @@ OpenWrt 各主包和 LuCI/语言包增加 `_download_size`、`_installed_size`�
 
 保留低于 900 MiB 内存优先 lite 的规则；普通自动选择 standard 时，如果根分区
 不足且 lite 的实际预算更低，改选 lite。明确指定 standard 不自动替换；未知空间拒绝。
-4.2.8 lite 是临时 Micro 包，不推断每个架构的 lite 都更小，不降级到旧 Zig 包。
+4.2.8 lite 是临时 Micro 包，不推断每个架构的 lite 都更小。0.4.5 在新装或不会降级的情况下允许选择已审核 Zig lite 4.2.2，不将更高版本自动降级。
 
 默认工作目录且 zsetup 确认 `/tmp` 是内存文件系统时，使用 root 私有的
 `/tmp/ddnsto-package-stage` 保存下载缓存、事务、PM 临时文件与索引。
@@ -89,3 +89,13 @@ systemd Zig 需要已有 jq；不会在小容量设备自动安装额外依赖�
 但它们是统一配置的编译结果，不是第二份人工维护源。
 
 配置修改必须重新构建、审核并发布推荐安装器才生效；仅修改仓库 JSON 不会改变测试站或正式站。
+
+### OpenWrt 约 2 MiB 闪存回退（0.4.5）
+
+`openwrt.zig_client_version` 及 `zig_<架构>_<ipk/apk>_{download_size,installed_size,sha256}`
+单独维护真正的 Zig lite 包；`zig_<架构>_binary_sha256` 用于识别重复安装的已审核二进制。
+不从 lite 文件名推断实现，不绕过包管理器。普通包不足且证实工作目录位于 tmpfs 时才启用。
+闪存预算为审核的安装大小 + 当前包数据库重写/新记录预算 + 64 KiB 余量；
+下载、解压和包缓存计入独立内存预算。低空间跳过额外 LuCI 安装并明确提示。
+详见 [低空间验收](verification/2026-12-10-ddnsto-release-lowspace.md)
+及 [固定回归设备](ddnsto-test-devices.md)。

@@ -1,0 +1,82 @@
+[
+  {
+    "arch": "aarch64",
+    "format": "ipk",
+    "version": "4.2.2",
+    "size": 795542,
+    "installed_budget": 1478656,
+    "sha256": "4f1542dc9e8f14a2da69800190e2d2b5f20288c96c2067eb1ada62e9d9999d0c",
+    "binary_sha256": "f03976ccff955042beadbfe4e839474854bad714e9eb6dc5d54268d29855f055",
+    "url": "https://fw.koolcenter.com/binary/ddnsto/openwrt/lite/4.2.2/ddnsto_aarch64.ipk"
+  },
+  {
+    "arch": "aarch64",
+    "format": "apk",
+    "version": "4.2.2",
+    "size": 794329,
+    "installed_budget": 1478656,
+    "sha256": "fa8715e298357b1f194fd303b7bc53fe97fc2d62847099c8942fb1d833c44bba",
+    "binary_sha256": "f03976ccff955042beadbfe4e839474854bad714e9eb6dc5d54268d29855f055",
+    "url": "https://fw.koolcenter.com/binary/ddnsto/openwrt/lite-apk/4.2.2/ddnsto_aarch64.apk"
+  },
+  {
+    "arch": "arm",
+    "format": "ipk",
+    "version": "4.2.2",
+    "size": 738219,
+    "installed_budget": 774144,
+    "sha256": "3ccdc5100c4e43e7a75a6fd1cbfd5718e8ba7fce40ac4626da83487db2f3ea96",
+    "binary_sha256": "7adffae9dae7d6b88329fdd64943fadd2f8835f0ac5027249a8c9e7e51462343",
+    "url": "https://fw.koolcenter.com/binary/ddnsto/openwrt/lite/4.2.2/ddnsto_arm.ipk"
+  },
+  {
+    "arch": "arm",
+    "format": "apk",
+    "version": "4.2.2",
+    "size": 738445,
+    "installed_budget": 774144,
+    "sha256": "a0d748be8936b8515a4a83e624529ee9873728c434b44e330e03159e2f7fd4b4",
+    "binary_sha256": "7adffae9dae7d6b88329fdd64943fadd2f8835f0ac5027249a8c9e7e51462343",
+    "url": "https://fw.koolcenter.com/binary/ddnsto/openwrt/lite-apk/4.2.2/ddnsto_arm.apk"
+  },
+  {
+    "arch": "mipsel",
+    "format": "ipk",
+    "version": "4.2.2",
+    "size": 824105,
+    "installed_budget": 864256,
+    "sha256": "22df2e1f8c9238e861954778d9b48f149660ee7b0fd8639b1e73731454209fbe",
+    "binary_sha256": "91910159171ce6dd52f65aa60911ee8ea85f22490040607b511ade11b502a2a4",
+    "url": "https://fw.koolcenter.com/binary/ddnsto/openwrt/lite/4.2.2/ddnsto_mipsel.ipk"
+  },
+  {
+    "arch": "mipsel",
+    "format": "apk",
+    "version": "4.2.2",
+    "size": 824083,
+    "installed_budget": 864256,
+    "sha256": "34cf69a86b7c22993e974d54b973ad65eda9a81b59b79a77eff68140bf3f421d",
+    "binary_sha256": "91910159171ce6dd52f65aa60911ee8ea85f22490040607b511ade11b502a2a4",
+    "url": "https://fw.koolcenter.com/binary/ddnsto/openwrt/lite-apk/4.2.2/ddnsto_mipsel.apk"
+  },
+  {
+    "arch": "x86_64",
+    "format": "ipk",
+    "version": "4.2.2",
+    "size": 744476,
+    "installed_budget": 774144,
+    "sha256": "1434d56a8122d4fdb470a744a512373741307631fabde0a31e37733984461ca4",
+    "binary_sha256": "cc85bdf8c8338d9340c3e1ff7ae47bd8425170fe6a9172c40baa9746c87f2c6e",
+    "url": "https://fw.koolcenter.com/binary/ddnsto/openwrt/lite/4.2.2/ddnsto_x86_64.ipk"
+  },
+  {
+    "arch": "x86_64",
+    "format": "apk",
+    "version": "4.2.2",
+    "size": 744342,
+    "installed_budget": 774144,
+    "sha256": "291a24cb1e8e821f127ad08249bcfbc1517501189b895fbad261c950e2aa0abf",
+    "binary_sha256": "cc85bdf8c8338d9340c3e1ff7ae47bd8425170fe6a9172c40baa9746c87f2c6e",
+    "url": "https://fw.koolcenter.com/binary/ddnsto/openwrt/lite-apk/4.2.2/ddnsto_x86_64.apk"
+  }
+]
