@@ -75,6 +75,18 @@ printf '%s\\n' "$current"
             body += 'ddnsto_ensure_decision "$current" 4.2.8; printf "%s\\n" "$ENSURE_ACTION"\n'
         return self.invoke(body=body)
 
+    def test_zig_update_rechecks_selected_version_before_mutation(self):
+        result = self.invoke(body="""
+DDNSTO_ENSURE_ACTIVE=1; ACTION=update; SELECTED_VERSION=zig
+arch=aarch64; package_manager=apk
+ddnsto_ensure_ow_account() { return 0; }
+ddnsto_ensure_ow_version() { printf '4.2.8\\n'; }
+ddnsto_pinned_version() { [ "$1" = zig ] && printf '4.2.2\\n' || printf '4.2.8\\n'; }
+ddnsto_ensure_ow_locked
+""")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn('E_VERSION', result.stderr)
+
     def test_apk3_user_record_selects_upgrade_without_running_opkg(self):
         before = self.config.read_bytes()
         result = self.apk_version('ddnsto-4.2.2~aa64-r1 noarch {feeds/linkease_nas/feeds/linkease_nas/network/services/ddnsto} () [installed]', decide=True)
