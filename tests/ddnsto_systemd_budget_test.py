@@ -28,8 +28,8 @@ printf '%s %s %s\n' "$INSTALLER_MAX_DOWNLOAD" "$INSTALLER_MAX_EXPANDED" "$INSTAL
         r = self.policy()
         self.assertEqual(r.returncode, 0, r.stderr)
         download, expanded, required = map(int, r.stdout.split())
-        self.assertEqual(download, 16757733)
-        self.assertGreater(expanded, 4547748)  # Wrapper, config and metadata headroom.
+        self.assertEqual(download, 16589123)
+        self.assertGreater(expanded, 4373324)  # Wrapper, config and metadata headroom.
         subtotal = download + 2 * expanded
         self.assertEqual(required, subtotal + (subtotal + 9) // 10 + 8388608)
         self.assertLess(required, 40 * 1048576)
@@ -38,8 +38,8 @@ printf '%s %s %s\n' "$INSTALLER_MAX_DOWNLOAD" "$INSTALLER_MAX_EXPANDED" "$INSTAL
         r = self.policy(arch='aarch64')
         self.assertEqual(r.returncode, 0, r.stderr)
         download, expanded, required = map(int, r.stdout.split())
-        self.assertEqual(download, 16757733)
-        self.assertGreater(expanded, 11075768)
+        self.assertEqual(download, 16589123)
+        self.assertGreater(expanded, 11141304)
         self.assertLess(required, 55 * 1048576)
 
     def test_sudo_counts_cross_uid_archive_copy(self):

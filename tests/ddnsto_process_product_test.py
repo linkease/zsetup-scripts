@@ -39,7 +39,7 @@ printf '%s %s %s\n' "$PROCESS_VARIANT" "$PROCESS_VERSION" "$PROCESS_REQUIRED_BYT
     def test_normal_space_uses_standard(self):
         r = self.plan()
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue(r.stdout.startswith('standard 4.2.8 '), r.stdout)
+        self.assertTrue(r.stdout.startswith('standard 4.2.9 '), r.stdout)
 
     def test_small_fresh_install_uses_verified_raw_zig(self):
         r = self.plan(available=str(3 * 1048576))

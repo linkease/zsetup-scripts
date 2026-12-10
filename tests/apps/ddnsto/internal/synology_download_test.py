@@ -63,13 +63,13 @@ class SynologyDownload(unittest.TestCase):
                 r, calls, count = self.invoke(arch, major, build)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertEqual(count, 1)
-                self.assertIn(f'synology/4.2.8-7/ddnsto_{family}-dsm{major}.spk', calls)
+                self.assertIn(f'synology/4.2.9-7/ddnsto_{family}-dsm{major}.spk', calls)
                 self.assertRegex(calls, r' [a-f0-9]{64}\n')
                 self.assertIn('installation_performed=false', r.stdout)
                 self.assertIn('manual-required', r.stdout)
                 self.assertIn('Package Center', r.stdout)
                 self.assertIn('identity', r.stdout)
-                self.assertIn('4.2.8-7', r.stdout)
+                self.assertIn('4.2.9-7', r.stdout)
 
     def test_verified_ds220j_arm32_compatibility_only(self):
         result, calls, _ = self.invoke(arch='aarch64', model='DS220j', PLAN_ONLY='1')
@@ -83,10 +83,10 @@ class SynologyDownload(unittest.TestCase):
 
     def test_pinned_checksums(self):
         expected = {
-            ('armv7l', '6'): 'b83750595c95db591be99eb06749a7a657597426d13e4b699bce4c0ad16c3e60',
-            ('armv7l', '7'): '7286134081b518e5e339b60be7f51bc270979cbd4708998121f61e1d08470ad9',
-            ('x86_64', '6'): '9f3409198a7794212931e044c095a3133489c1241320f2fb45acea0c08011f03',
-            ('x86_64', '7'): '2842ea8b3b191528ccd8bf0f0600c99de540a56812531fe8b3fa4aacdde3fb87',
+            ('armv7l', '6'): '394600fead1a8a77fc6a90f402f185cb4a5dd6dc947c0c7ddfc7dbca5ac96e1c',
+            ('armv7l', '7'): '95a4700e9b97392918ba191ebad1887559789aeb4f00936272aa9241aadd970d',
+            ('x86_64', '6'): '7499c2ca7be79ee7d28e5d820b9594c8dea65a816d8598ac19beb0e145d17714',
+            ('x86_64', '7'): '40522b3df3a042ef694ae4710606a6bdd78cfae30cb411fd7a1967c0c3ea85f0',
         }
         for (arch, major), digest in expected.items():
             r, calls, _ = self.invoke(arch=arch, major=major)

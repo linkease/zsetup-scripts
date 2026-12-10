@@ -133,7 +133,8 @@ class ReleaseConfigurationTests(unittest.TestCase):
         config['platforms']['linux']['client_version'] = '9.8.7'
         builder.render(ROOT, config)
         source = (ROOT / 'sources/ddnsto/managed-service.sh').read_text()
-        self.assertIn('[ "${version_num:-}" = 4.2.8 ]', source)
+        self.assertIn('4.2.8|4.2.9)', source)
+        self.assertNotIn('9.8.7', source)
 
 
 if __name__ == '__main__':

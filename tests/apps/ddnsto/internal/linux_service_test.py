@@ -147,11 +147,11 @@ printf '%s' '{"addr":"127.0.0.1:18334","pid":111,"startedAt":"fixture"}' > "$LIN
         self.assertTrue((backup / 'config').exists())
 
     def test_current_product_identity_is_fixed(self):
-        script = '. "$1"; printf "%s %s" "$(ddnsto_pinned_version standard linux)" "$(ddnsto_pinned_sha linux-binary/ddnsto-standard-4.2.8.tar.gz)"'
+        script = '. "$1"; printf "%s %s" "$(ddnsto_pinned_version standard linux)" "$(ddnsto_pinned_sha linux-binary/ddnsto-standard-4.2.9.tar.gz)"'
         result = subprocess.run(['sh', '-eu', '-c', script, 'test', str(ROOT / 'product-pins.sh')],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, '4.2.8 3bf7ada14448b5aa04afa171e497f85d0b8bb4adcf2209991e52ef5826d4e975')
+        self.assertEqual(result.stdout, '4.2.9 fccde60849f3eb78d51dce2716ae3d886088a057bee5abef9176fd59fc159a95')
 
 
 if __name__ == '__main__':

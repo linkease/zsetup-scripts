@@ -26,7 +26,7 @@ function Remove-DDNSTOTask { $script:task=$null }
 function Start-Sleep { if ($script:unstable) { $script:task.State='Ready' } }
 $root=Join-Path ([IO.Path]::GetTempPath()) ('ddnsto-default-'+[guid]::NewGuid())
 try {
-    $script:downloads=0; $script:stops=0; $script:prompts=0; $script:task=$null; $script:version='4.2.7'
+    $script:downloads=0; $script:stops=0; $script:prompts=0; $script:task=$null; $script:version='4.2.8'
     Fails { Invoke-DDNSTOEntry -InstallDir $root }
     Assert (-not (Test-Path $root)) 'missing token mutated filesystem'
     $result=Invoke-DDNSTOEntry -InstallDir $root -Token "same:'secret"
@@ -41,7 +41,7 @@ try {
     Assert ([IO.File]::ReadAllText($identity) -ceq 'identity') 'identity changed'
     Fails { Invoke-DDNSTOEntry -Action install -InstallDir $root -Token "same:'secret" }
     Assert ($script:downloads -eq 2) 'explicit install replaced existing installation'
-    foreach ($script:version in @('4.2.8','4.2.10','5.0.0')) {
+    foreach ($script:version in @('4.2.9','4.2.10','5.0.0')) {
         foreach ($state in @('Running','Ready','Disabled')) {
             $script:task.State=$state
             $script:task | Add-Member -NotePropertyName Settings -NotePropertyValue ([pscustomobject]@{Enabled=$false}) -Force
@@ -63,14 +63,14 @@ try {
     $script:version='unknown'
     Fails { Invoke-DDNSTOEntry -InstallDir $root -Token "same:'secret" }
     Assert ($script:downloads -eq 2) 'unknown version downloaded replacement'
-    $script:version='4.2.8'; $script:unstable=$true
+    $script:version='4.2.9'; $script:unstable=$true
     Fails { Invoke-DDNSTOEntry -InstallDir $root -Token "same:'secret" }
     $script:unstable=$false
     $tokenFile=Join-Path $root 'token-input'; [IO.File]::WriteAllText($tokenFile,"same:'secret`r`n")
     Invoke-DDNSTOEntry -InstallDir $root -TokenFile $tokenFile | Out-Null
     Fails { Invoke-DDNSTOEntry -InstallDir $root -Token 'x' -TokenFile $tokenFile }
     Fails { Invoke-DDNSTOEntry -InstallDir $root -Token "bad`tvalue" }
-    $script:version='4.2.7'; $script:unstable=$true
+    $script:version='4.2.8'; $script:unstable=$true
     Fails { Invoke-DDNSTOEntry -InstallDir $root -Token "same:'secret" }
     Assert ([IO.File]::ReadAllText((Join-Path $root '.installer-windows-v1')) -ceq 'ddnsto-windows-v1:recovery-required') 'failed rollback must block subsequent automatic install'
     $script:unstable=$false

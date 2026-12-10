@@ -28,7 +28,7 @@ class MacDefault(unittest.TestCase):
         self.assertNotIn('local_service=', result.stdout)
         again = self.run_script(DDNSTO_HUMAN_OUTPUT='1')
         self.assertEqual(again.returncode, 0, again.stderr)
-        self.assertIn('当前已是 4.2.8', again.stderr)
+        self.assertIn('当前已是 4.2.9', again.stderr)
         self.assertNotIn('local_service=', again.stdout)
         status = self.run_script(('--action', 'status'), DDNSTO_HUMAN_OUTPUT='1')
         self.assertIn('local_service=running', status.stdout)
@@ -69,7 +69,7 @@ fi
         result = self.run_script()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.install / 'ddnsto').read_text(), 'new binary')
-        self.assertTrue((self.config / '.installer-macos-version').read_text().startswith('4.2.8 '))
+        self.assertTrue((self.config / '.installer-macos-version').read_text().startswith('4.2.9 '))
         self.assertEqual((self.config / 'ddnsto.yaml').read_bytes(), before)
         self.assertEqual((self.config / '.ddnsto_boot.cfg').read_text(), 'existing-device-identity')
         self.assertTrue((self.root / 'running').exists())
@@ -156,7 +156,7 @@ fi
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual((self.root / 'download.log').read_text().count('download'), downloads)
             if version == '4.2.7':
-                self.assertIn('DDNSTO 4.2.8:', result.stdout)
+                self.assertIn('DDNSTO 4.2.9:', result.stdout)
         result = self.run_script(('--action', 'update'), FAIL_DOWNLOAD='1')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('启动成功', result.stdout)
@@ -166,7 +166,7 @@ fi
         cfg = self.config / 'ddnsto.yaml'
         marker = self.config / '.installer-macos-v1'
         receipt = self.config / '.installer-macos-version'
-        self.receipt('4.2.8')
+        self.receipt('4.2.9')
         for path, content in [(cfg, "userToken: 'foreign'\n"),
                               (cfg, cfg.read_text() + "userToken: 'test-token'\n"),
                               (cfg, cfg.read_text() + '"user\\u0054oken": foreign\n'),

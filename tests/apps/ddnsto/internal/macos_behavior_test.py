@@ -184,7 +184,7 @@ esac
         return subprocess.run(['sh', str(SCRIPT), *args], env=self.env | env,
                               capture_output=True, text=True, timeout=20)
 
-    def receipt(self, version='4.2.8'):
+    def receipt(self, version='4.2.9'):
         digest = hashlib.sha256((self.install / 'ddnsto').read_bytes()).hexdigest()
         path = self.config / '.installer-macos-version'
         path.write_text(f'{version} {digest}\n')
@@ -764,8 +764,8 @@ esac
     def test_selected_version_is_explained_as_pinned_not_latest(self):
         result = self.run_script()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('固定版本 4.2.8', result.stderr)
-        self.assertIn('未查询推荐版本', result.stderr)
+        self.assertIn('本次安装目标版本 4.2.9', result.stderr)
+        self.assertNotIn('最新版本', result.stderr)
 
     def test_first_start_failure_removes_only_owned_files(self):
         self.config.mkdir()

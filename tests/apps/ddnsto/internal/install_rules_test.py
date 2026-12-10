@@ -46,7 +46,7 @@ class InstallRulesTest(unittest.TestCase):
             'aarch64': 'DSM7 DS220j only; ARM32 SPK compatibility'})
         self.assertEqual(synology['arm64_compatibility_models'], ['DS220j'])
         self.assertEqual(synology['dsm_minimum_builds'], {'6': 5940, '7': 41890})
-        self.assertEqual(synology['client_versions'], {'spk': '4.2.8-7'})
+        self.assertEqual(synology['client_versions'], {'spk': '4.2.9-7'})
         self.assertEqual(synology['method'], 'download')
         self.assertEqual(synology['executors'], [
             'dsm7-package-api-fresh-install', 'synopkg-existing-package',
@@ -64,7 +64,7 @@ class InstallRulesTest(unittest.TestCase):
         self.assertEqual(len(pins), 4)
         expected = {}
         for family, dsm, digest in pins:
-            expected[f'synology/4.2.8-7/ddnsto_{family}-dsm{dsm}.spk'] = digest
+            expected[f'synology/4.2.9-7/ddnsto_{family}-dsm{dsm}.spk'] = digest
         self.assertEqual(synology['artifacts'], expected)
         self.assertIn('package_version=' + synology['client_versions']['spk'], source)
         for dsm, minimum in synology['dsm_minimum_builds'].items():

@@ -13,6 +13,10 @@ function Get-CimInstance {
         'pid-reuse' { $created=$created.AddSeconds($script:sample) }
         'foreign' { $path=$binary+'.foreign' }
         'missing' { return }
+        'delayed' { if ($script:sample -le 3) { return } }
+        'last-startup-sample' { if ($script:sample -le 14) { return } }
+        'startup-timeout' { if ($script:sample -le 15) { return } }
+        'disappears' { if ($script:sample -gt 1) { return } }
         'unknown-time' { $created=$null }
         'denied' { throw 'sensitive exception must not reach output' }
     }
@@ -25,10 +29,11 @@ New-Item -ItemType Directory -Path $root | Out-Null
 $binary=Join-Path $root 'ddnsto_cli.x86_64.exe'
 try {
 [IO.File]::WriteAllText((Join-Path $root 'ddnsto.yaml'), "# ddnsto-business-environment-v1=production`nuserToken: 'fixture'`n")
-foreach ($script:scenario in @('stable','respawn','pid-reuse','foreign','missing','unknown-time','denied','duplicates')) {
+foreach ($script:scenario in @('stable','delayed','last-startup-sample','startup-timeout','disappears','respawn','pid-reuse','foreign','missing','unknown-time','denied','duplicates')) {
     $script:sample=0; $failed=$false
     try { Confirm-DDNSTORunning $binary } catch { $failed=$true }
-    Assert ($failed -eq ($script:scenario -ne 'stable')) "stability result wrong: $script:scenario"
+    Assert ($script:sample -le 18) 'startup/stability sampling must be bounded'
+    Assert ($failed -eq ($script:scenario -notin @('stable','delayed','last-startup-sample'))) "stability result wrong: $script:scenario"
 }
 Write-Output 'Windows stability: path, PID, creation time, respawn, inaccessible and ambiguous processes passed'
 } finally { Remove-Item -LiteralPath $root -Recurse -Force }

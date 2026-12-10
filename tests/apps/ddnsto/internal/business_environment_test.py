@@ -27,6 +27,34 @@ class BusinessEnvironment(unittest.TestCase):
                 self.assertEqual(result.returncode, 2, result.stderr)
                 self.assertIn('E_ENV_UNSUPPORTED', result.stderr)
 
+    def test_reviewed_linux_versions_accept_test_assignment(self):
+        for version in ('4.2.8', '4.2.9'):
+            result = self.shell('BUSINESS_ENV=test; REQUESTED_METHOD=native; '
+                'detected_platform=linux; DDNSTO_VERSION=' + version + '; '
+                'ddnsto_business_environment_preflight')
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_unknown_linux_version_rejects_test_assignment(self):
+        result = self.shell('BUSINESS_ENV=test; REQUESTED_METHOD=native; '
+            'detected_platform=linux; DDNSTO_VERSION=9.9.9; '
+            'ddnsto_business_environment_preflight')
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('E_ENV_VERSION', result.stderr)
+
+    def test_packed_reviewed_binary_accepts_assignment_without_execution(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'packed'
+            binary.write_bytes(b'packed fixture without plaintext capability marker')
+            digest = hashlib.sha256(binary.read_bytes()).hexdigest()
+            setup = f'. "{ROOT / "managed-service.sh"}"; BUSINESS_ENV=test; '
+            setup += 'ddnsto_linux_assignment_sha() { printf %s ' + digest + '; }; '
+            setup += 'native() { [ "$1" = checksum ] || return 1; sha256sum "$2" | cut -d " " -f 1; }; ZSETUP_BIN=native; '
+            body = setup + f'ddnsto_linux_environment_capability "{binary}"'
+            self.assertEqual(self.shell(body).returncode, 0)
+            binary.write_bytes(b'tampered packed fixture')
+            self.assertEqual(self.shell(body).returncode, 2)
+
     def test_assignment_is_existing_test_profile(self):
         result = self.shell('ddnsto_business_assignment test')
         self.assertEqual(result.returncode, 0, result.stderr)

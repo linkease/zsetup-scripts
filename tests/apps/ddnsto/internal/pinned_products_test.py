@@ -47,12 +47,12 @@ ddnsto_openwrt
 
 
 class PinnedProducts(unittest.TestCase):
-    def test_windows_archive_and_executable_match_published_428(self):
-        artifact = next(x for x in HISTORY['files'] if x['source_path'].startswith('windows/'))
+    def test_windows_archive_and_executable_match_published_429(self):
+        artifact = json.loads((ROOT / 'sources/ddnsto/platform-releases.json').read_text())['platforms']['windows']
         source = (ROOT / 'sources/ddnsto/install.ps1').read_text()
-        self.assertIn("$Version = '4.2.8'", source)
-        self.assertIn('--sha256 ' + artifact['sha256'], source)
-        self.assertIn(artifact['members']['ddnsto_cli.x86_64.exe'], source)
+        self.assertIn("$Version = '4.2.9'", source)
+        self.assertIn('--sha256 ' + artifact['archive_sha256'], source)
+        self.assertIn(artifact['binary_sha256'], source)
 
     def test_verification_failure_propagates_even_in_conditional_caller(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -129,10 +129,10 @@ ddnsto_verified_download product "$2/package" "$3"
     def test_linux_archive_digest_is_pinned(self):
         source = ROOT / 'sources/ddnsto/product-pins.sh'
         self.assertTrue(source.is_file(), 'missing embedded product pins')
-        path = 'linux-binary/ddnsto-standard-4.2.8.tar.gz'
+        path = 'linux-binary/ddnsto-standard-4.2.9.tar.gz'
         result = subprocess.run(['sh', '-c', '. "$1"; ddnsto_pinned_sha "$2"', 'sh', str(source), path], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), EXPECTED[path])
+        self.assertEqual(result.stdout.strip(), 'fccde60849f3eb78d51dce2716ae3d886088a057bee5abef9176fd59fc159a95')
 
 
 if __name__ == '__main__':

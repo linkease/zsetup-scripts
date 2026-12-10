@@ -43,7 +43,7 @@ ddnsto_synopkg() {
         install)
             rm -f "$FIXTURE/running"
             printf 'new client fixture' > "$syno_pkg/target/bin/ddnsto"
-            printf 4.2.8-7 > "$FIXTURE/version"
+            printf 4.2.9-7 > "$FIXTURE/version"
             [ "$FAULT" != package ] || return 9 ;;
         start)
             [ "$FAULT" != start ] || return 9
@@ -71,7 +71,7 @@ ddnsto_synology_ensure_locked
     def test_running_old_package_upgrade_checks_new_version_and_stable_process(self):
         result, state = self.invoke()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((state['version'], state['running'], state['pid']), ('4.2.8-7', True, '2345'))
+        self.assertEqual((state['version'], state['running'], state['pid']), ('4.2.9-7', True, '2345'))
         self.assertEqual(state['calls'].count('status'), 3)
         self.assertIn('stage=started', state['events'])
         self.assertEqual(state['backups'], 1)
@@ -88,7 +88,7 @@ ddnsto_synology_ensure_locked
         result, state = self.invoke('package')
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn('E_PACKAGE', result.stderr)
-        self.assertEqual(state['version'], '4.2.8-7')
+        self.assertEqual(state['version'], '4.2.9-7')
         self.assertFalse(state['running'])
         self.assertEqual(state['backups'], 1)
         self.assertNotIn('stage=started', state['events'])
@@ -97,7 +97,7 @@ ddnsto_synology_ensure_locked
         result, state = self.invoke('start')
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn('E_START', result.stderr)
-        self.assertEqual(state['version'], '4.2.8-7')
+        self.assertEqual(state['version'], '4.2.9-7')
         self.assertFalse(state['running'])
         self.assertNotIn('stage=started', state['events'])
 

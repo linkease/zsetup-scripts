@@ -42,7 +42,7 @@ class MacRunningUpgrade(unittest.TestCase):
         self.assertLess(calls.index('bootout'), calls.index('bootstrap'))
         self.assertLess(calls.index('bootstrap'), calls.index('kickstart'))
         self.assertEqual((self.install / 'ddnsto').read_bytes(), b'new binary')
-        self.assertTrue((self.config / '.installer-macos-version').read_text().startswith('4.2.8 '))
+        self.assertTrue((self.config / '.installer-macos-version').read_text().startswith('4.2.9 '))
         for path in (self.config / 'ddnsto.yaml', self.config / '.ddnsto_boot.cfg'):
             self.assertEqual(path.read_bytes(), before[path])
         self.assertTrue((self.root / 'running').exists())

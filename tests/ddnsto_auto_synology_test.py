@@ -125,7 +125,7 @@ ddnsto_synowebapi() {{
   [ "$FAIL" != account ] || printf '{{"token":"foreign","routeridx":0}}' > "$syno_config"
   chmod 600 "$syno_config"
   printf 'package="ddnsto"\\n' > "$syno_pkg/INFO"
-  printf '4.2.8-7' > "$FIXTURE/version"
+  printf '4.2.9-7' > "$FIXTURE/version"
   printf '{{"success":true}}'
 }}
 ddnsto_synology_running() {{ [ "$FAIL" != running ]; }}
@@ -136,7 +136,7 @@ ddnsto_synopkg() {{
     version) cat "$FIXTURE/version" ;;
     install)
       [ "$FAIL" != install ] || return 1
-      printf '4.2.8-7' > "$FIXTURE/version"
+      printf '4.2.9-7' > "$FIXTURE/version"
       if [ ! -f "$syno_config" ]; then
         jq -n --arg token "$wizard_ddnsto_token" '{{token:$token,routeridx:0}}' > "$syno_config"
         chmod 600 "$syno_config"
@@ -162,7 +162,7 @@ ddnsto_synology_ensure_locked
         self.assertIn('start\n', calls)
 
     def test_same_or_newer_never_reinstalls(self):
-        for version in ['4.2.8-7', '4.2.8-8', '4.2.9-1']:
+        for version in ['4.2.9-7', '4.2.9-8', '4.2.10-1']:
             result, calls = self.invoke(version=version)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertNotIn('install\n', calls)
