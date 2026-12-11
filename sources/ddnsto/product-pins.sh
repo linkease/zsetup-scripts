@@ -35,14 +35,14 @@ ddnsto_process_product_metadata() {
 
 ddnsto_pinned_package_sizes() {
     case "$1" in
-        openwrt/lite/4.2.2/ddnsto_aarch64.ipk) printf '%s %s\n' 795542 1478656 ;;
-        openwrt/lite-apk/4.2.2/ddnsto_aarch64.apk) printf '%s %s\n' 794329 1478656 ;;
-        openwrt/lite/4.2.2/ddnsto_arm.ipk) printf '%s %s\n' 738219 774144 ;;
-        openwrt/lite-apk/4.2.2/ddnsto_arm.apk) printf '%s %s\n' 738445 774144 ;;
-        openwrt/lite/4.2.2/ddnsto_mipsel.ipk) printf '%s %s\n' 824105 864256 ;;
-        openwrt/lite-apk/4.2.2/ddnsto_mipsel.apk) printf '%s %s\n' 824083 864256 ;;
-        openwrt/lite/4.2.2/ddnsto_x86_64.ipk) printf '%s %s\n' 744476 774144 ;;
-        openwrt/lite-apk/4.2.2/ddnsto_x86_64.apk) printf '%s %s\n' 744342 774144 ;;
+        openwrt/lite/4.2.9/ddnsto_aarch64.ipk) printf '%s %s\n' 908047 1720320 ;;
+        openwrt/lite-apk/4.2.9/ddnsto_aarch64.apk) printf '%s %s\n' 905932 1720320 ;;
+        openwrt/lite/4.2.9/ddnsto_arm.ipk) printf '%s %s\n' 837127 901120 ;;
+        openwrt/lite-apk/4.2.9/ddnsto_arm.apk) printf '%s %s\n' 837296 901120 ;;
+        openwrt/lite/4.2.9/ddnsto_mipsel.ipk) printf '%s %s\n' 934663 1007616 ;;
+        openwrt/lite-apk/4.2.9/ddnsto_mipsel.apk) printf '%s %s\n' 935546 1007616 ;;
+        openwrt/lite/4.2.9/ddnsto_x86_64.ipk) printf '%s %s\n' 832013 892928 ;;
+        openwrt/lite-apk/4.2.9/ddnsto_x86_64.apk) printf '%s %s\n' 832284 892928 ;;
         openwrt/backup/luci-app-ddnsto.ipk) printf '%s %s\n' 68577 327680 ;;
         openwrt/standard/4.2.8/ddnsto_aarch64.ipk) printf '%s %s\n' 4453031 11124736 ;;
         openwrt/standard/4.2.8/ddnsto_arm.ipk) printf '%s %s\n' 3912257 4038656 ;;
@@ -60,10 +60,10 @@ ddnsto_pinned_package_sizes() {
         openwrt/lite-apk/4.2.8/ddnsto_arm.apk) printf '%s %s\n' 3422086 3567616 ;;
         openwrt/lite-apk/4.2.8/ddnsto_mipsel.apk) printf '%s %s\n' 4246808 4464640 ;;
         openwrt/lite-apk/4.2.8/ddnsto_x86_64.apk) printf '%s %s\n' 4266424 4395008 ;;
-        openwrt/luci-app-ddnsto.ipk) printf '%s %s\n' 75316 327680 ;;
-        openwrt/luci-i18n-ddnsto-zh-cn.ipk) printf '%s %s\n' 1410 40960 ;;
-        openwrt/luci-app-ddnsto.apk) printf '%s %s\n' 74883 344064 ;;
-        openwrt/luci-i18n-ddnsto-zh-cn.apk) printf '%s %s\n' 1290 57344 ;;
+        openwrt/luci-app-ddnsto.ipk) printf '%s %s\n' 75675 327680 ;;
+        openwrt/luci-i18n-ddnsto-zh-cn.ipk) printf '%s %s\n' 1484 40960 ;;
+        openwrt/luci-app-ddnsto.apk) printf '%s %s\n' 75277 327680 ;;
+        openwrt/luci-i18n-ddnsto-zh-cn.apk) printf '%s %s\n' 1294 40960 ;;
         *) return 11 ;;
     esac
 }
@@ -82,7 +82,7 @@ ddnsto_recommended_version() {
 ddnsto_pinned_version() {
     case "${2:-openwrt}:$1" in
         linux:standard) printf '%s\n' 4.2.9 ;;
-        openwrt:zig) printf '%s\n' 4.2.2 ;;
+        openwrt:zig) printf '%s\n' 4.2.9 ;;
         openwrt:standard|openwrt:lite) printf '%s\n' 4.2.8 ;;
         *) printf '%s\n' 'DDNSTO: unknown pinned variant' >&2; return 11 ;;
     esac
@@ -90,14 +90,14 @@ ddnsto_pinned_version() {
 
 ddnsto_pinned_sha() {
     case "$1" in
-        openwrt/lite/4.2.2/ddnsto_aarch64.ipk) printf '%s\n' 4f1542dc9e8f14a2da69800190e2d2b5f20288c96c2067eb1ada62e9d9999d0c ;;
-        openwrt/lite-apk/4.2.2/ddnsto_aarch64.apk) printf '%s\n' fa8715e298357b1f194fd303b7bc53fe97fc2d62847099c8942fb1d833c44bba ;;
-        openwrt/lite/4.2.2/ddnsto_arm.ipk) printf '%s\n' 3ccdc5100c4e43e7a75a6fd1cbfd5718e8ba7fce40ac4626da83487db2f3ea96 ;;
-        openwrt/lite-apk/4.2.2/ddnsto_arm.apk) printf '%s\n' a0d748be8936b8515a4a83e624529ee9873728c434b44e330e03159e2f7fd4b4 ;;
-        openwrt/lite/4.2.2/ddnsto_mipsel.ipk) printf '%s\n' 22df2e1f8c9238e861954778d9b48f149660ee7b0fd8639b1e73731454209fbe ;;
-        openwrt/lite-apk/4.2.2/ddnsto_mipsel.apk) printf '%s\n' 34cf69a86b7c22993e974d54b973ad65eda9a81b59b79a77eff68140bf3f421d ;;
-        openwrt/lite/4.2.2/ddnsto_x86_64.ipk) printf '%s\n' 1434d56a8122d4fdb470a744a512373741307631fabde0a31e37733984461ca4 ;;
-        openwrt/lite-apk/4.2.2/ddnsto_x86_64.apk) printf '%s\n' 291a24cb1e8e821f127ad08249bcfbc1517501189b895fbad261c950e2aa0abf ;;
+        openwrt/lite/4.2.9/ddnsto_aarch64.ipk) printf '%s\n' 417ce6cf2a87f6a13c3ac7dfd432f1b05bf0160c85fd60d880da89d4cecf53b4 ;;
+        openwrt/lite-apk/4.2.9/ddnsto_aarch64.apk) printf '%s\n' 1c325ab3d1b77f7916df711db63b16bbf1850a4562cdaa60bcaad771a85213e2 ;;
+        openwrt/lite/4.2.9/ddnsto_arm.ipk) printf '%s\n' 9a5c58c62a94abc9c3434a3da1b12d3a3aa5d99cdece3c599ae9797a9b644101 ;;
+        openwrt/lite-apk/4.2.9/ddnsto_arm.apk) printf '%s\n' 9f879c75e6adfa37c662be39066ec21f141aedc95167a1d964f744a89a78d5c8 ;;
+        openwrt/lite/4.2.9/ddnsto_mipsel.ipk) printf '%s\n' e2a48dadba932acb1ac5517dc24bc80bf88826ed14ba49e4b4570e509631bfcc ;;
+        openwrt/lite-apk/4.2.9/ddnsto_mipsel.apk) printf '%s\n' 2e8f12de10e17edc1f6e6f8170acbf0b2ff353e85eafa04a2b1bd5891c3b9f89 ;;
+        openwrt/lite/4.2.9/ddnsto_x86_64.ipk) printf '%s\n' b5743f9071200befea2b96f19a6ca68f2ad61866fdf65a3f7159cf18c1d2e6aa ;;
+        openwrt/lite-apk/4.2.9/ddnsto_x86_64.apk) printf '%s\n' 3d566fa41bed8e96373b0c9dcddaaf2ae5e497713c4214a1d362820b837d21f8 ;;
         openwrt/backup/luci-app-ddnsto.ipk) printf '%s\n' 2fb3a2a437ca5df57afada872158d38e82efac55e75c10d8c83872b430469375 ;;
         linux-binary/ddnsto-standard-4.2.9.tar.gz) printf '%s\n' fccde60849f3eb78d51dce2716ae3d886088a057bee5abef9176fd59fc159a95 ;;
         openwrt/lite-apk/4.2.8/ddnsto_aarch64.apk) printf '%s\n' aaf16937cad6373849ad1d1f15d64b9a085a55d4f44778c2458997fb2af0b65d ;;
@@ -108,10 +108,10 @@ ddnsto_pinned_sha() {
         openwrt/lite/4.2.8/ddnsto_arm.ipk) printf '%s\n' c9ab02d44f753eb1129570687ec1fd31246f654444fc77dc219a7dd91fb7417e ;;
         openwrt/lite/4.2.8/ddnsto_mipsel.ipk) printf '%s\n' 3e331d2f59f891f33b2f3c00a8cecd429a266c5a52810966f78051aef267c1fb ;;
         openwrt/lite/4.2.8/ddnsto_x86_64.ipk) printf '%s\n' ed4bd946f54840a61312e4121cc6887e874baea00506711c2ce3e69f4f8411ac ;;
-        openwrt/luci-app-ddnsto.apk) printf '%s\n' edd733e46d476b688da2dc046f6d87eee5365c72b1be34c82c6b9f5ef4b87a18 ;;
-        openwrt/luci-app-ddnsto.ipk) printf '%s\n' 702828cdfc1cf2e33dc1b2894ec69a49f1739dfd3ece8948da0d093c6348d123 ;;
-        openwrt/luci-i18n-ddnsto-zh-cn.apk) printf '%s\n' dbb3b6d2176f1c223e82ca46e6be4fda50ff30f449c9302be3382eb6162d8e2d ;;
-        openwrt/luci-i18n-ddnsto-zh-cn.ipk) printf '%s\n' fff0850c893a75eb597d9e60cada9350caf5bc22219628a8c212f79f82e90679 ;;
+        openwrt/luci-app-ddnsto.apk) printf '%s\n' 102c719da95edb67eaa7a49755c38fb9b27aad787c5b97082955643c5d6104db ;;
+        openwrt/luci-app-ddnsto.ipk) printf '%s\n' 9cb763583fbd51f08fd170b503ce19f1154d2e3ba9771661532be193536c8a14 ;;
+        openwrt/luci-i18n-ddnsto-zh-cn.apk) printf '%s\n' 39ef34c34e20e21a7ae1b92f87f706e6cc2c4c7ac0bd6bfa9435820be5319903 ;;
+        openwrt/luci-i18n-ddnsto-zh-cn.ipk) printf '%s\n' 1d2ae00afce28d0299bd927302e6db01fc6bc722840be07b0097d1704c449572 ;;
         openwrt/standard-apk/4.2.8/ddnsto_aarch64.apk) printf '%s\n' 67e3e784a38a05aa8d3c8693caa8fd20d8316ca950268b956f688df6a1f11d8f ;;
         openwrt/standard-apk/4.2.8/ddnsto_arm.apk) printf '%s\n' 4d5c656af9560ba2a039f7305968ad086788204dcc678e8bc6bbbe345a481bf9 ;;
         openwrt/standard-apk/4.2.8/ddnsto_mipsel.apk) printf '%s\n' 8ef767b45b7546e2b4e979ac0fc426d663e34988c816e465a6c0b8b54a62d9b8 ;;
@@ -137,6 +137,17 @@ ddnsto_linux_assignment_sha() {
 # Exact reviewed Zig binaries, independent of package-manager version labels.
 ddnsto_openwrt_zig_sha() {
     case "$1" in
+        aarch64) printf '%s\n' d51d2a8be4281914e9f9dee14f9aa8e43c1bee499b239c996ffd9ac399af4f17 ;;
+        arm|armv7) printf '%s\n' 825379acaa9dd80c297137f603a97098a0891324a4d816d6d7d7d73e3cdd711d ;;
+        mipsel) printf '%s\n' e05b51e0e64a6ec4b93bcf50bf46ff8bf3f6231ba24dd5e67cb745bd19ecee22 ;;
+        x86_64) printf '%s\n' fb27ff4068ef11f23011cfff8d0d4e24e7723cf717dcee03a9934f81d844751d ;;
+        *) return 11 ;;
+    esac
+}
+
+# Previously shipped 4.2.2 binaries: recognition only, never installation targets.
+ddnsto_openwrt_legacy_zig_sha() {
+    case "$1" in
         aarch64) printf '%s\n' f03976ccff955042beadbfe4e839474854bad714e9eb6dc5d54268d29855f055 ;;
         arm|armv7) printf '%s\n' 7adffae9dae7d6b88329fdd64943fadd2f8835f0ac5027249a8c9e7e51462343 ;;
         mipsel) printf '%s\n' 91910159171ce6dd52f65aa60911ee8ea85f22490040607b511ade11b502a2a4 ;;
@@ -144,3 +155,6 @@ ddnsto_openwrt_zig_sha() {
         *) return 11 ;;
     esac
 }
+
+# Recovery input only: ARM64 APK Zig 4.2.2 previously shipped by this installer.
+ddnsto_openwrt_recovery_sha() { printf '%s\n' fa8715e298357b1f194fd303b7bc53fe97fc2d62847099c8942fb1d833c44bba; }

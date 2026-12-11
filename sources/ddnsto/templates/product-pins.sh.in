@@ -144,3 +144,17 @@ ddnsto_openwrt_zig_sha() {
         *) return 11 ;;
     esac
 }
+
+# Previously shipped 4.2.2 binaries: recognition only, never installation targets.
+ddnsto_openwrt_legacy_zig_sha() {
+    case "$1" in
+        aarch64) printf '%s\n' @@openwrt.zig_legacy_aarch64_binary_sha256@@ ;;
+        arm|armv7) printf '%s\n' @@openwrt.zig_legacy_arm_binary_sha256@@ ;;
+        mipsel) printf '%s\n' @@openwrt.zig_legacy_mipsel_binary_sha256@@ ;;
+        x86_64) printf '%s\n' @@openwrt.zig_legacy_x86_64_binary_sha256@@ ;;
+        *) return 11 ;;
+    esac
+}
+
+# Recovery input only: ARM64 APK Zig 4.2.2 previously shipped by this installer.
+ddnsto_openwrt_recovery_sha() { printf '%s\n' @@openwrt.zig_recovery_aarch64_apk_sha256@@; }

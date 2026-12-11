@@ -1,14 +1,14 @@
 # Companion UI is independent of the running client's version and identity.
 ddnsto_luci_dependencies_ready() {
     ow_packages=$(ddnsto_ow_packages) || return 2
-    ddnsto_ow_has_package block-mount || return 2
+    [ "${LUCI_LEGACY:-0}" != 1 ] || ddnsto_ow_has_package block-mount || return 2
     [ "${LUCI_LEGACY:-0}" = 1 ] || ddnsto_ow_has_package luci-lua-runtime || return 2
     [ -s /usr/lib/lua/luci/cbi.lua ]
 }
 
 ddnsto_luci_dependency_help() {
-    luci_dependencies='block-mount'
-    [ "${LUCI_LEGACY:-0}" = 1 ] || luci_dependencies="$luci_dependencies luci-lua-runtime"
+    luci_dependencies='luci-lua-runtime'
+    [ "${LUCI_LEGACY:-0}" != 1 ] || luci_dependencies='block-mount'
     [ -s /usr/lib/lua/luci/cbi.lua ] || luci_dependencies="$luci_dependencies luci-compat"
     case "$package_manager" in opkg) luci_command="opkg install $luci_dependencies" ;; apk) luci_command="apk add $luci_dependencies" ;; *) return 2 ;; esac
     ddnsto_flow_error E_LUCI_DEPENDENCY 'LuCI 系统依赖缺失或损坏，未自动安装系统组件；客户端无需重装' "手动处理：$luci_command；再用包管理器检查包记录，test -s /usr/lib/lua/luci/cbi.lua，最后重跑原命令；不关闭依赖或签名检查"
@@ -36,7 +36,7 @@ ddnsto_luci_scan() {
 }
 
 ddnsto_luci_plan() {
-    OW_TMP_MODE=0
+    OW_TMP_MODE=0; OW_LOWSPACE=0
     if [ -z "${installer_work_dir:-${ZSETUP_WORK_DIR:-}}" ] &&
         [ "$("$ZSETUP_BIN" storage /tmp get memory_backed 2>/dev/null)" = true ]; then OW_TMP_MODE=1; fi
     case "$package_manager" in opkg) pkg_ext=ipk ;; apk) pkg_ext=apk ;; *) return 2 ;; esac
@@ -44,6 +44,11 @@ ddnsto_luci_plan() {
     OW_DOWNLOAD_BYTES=0; OW_EXPANDED_BYTES=0
     for luci_budget_path in "$LUCI_APP_PATH" "$LUCI_LANGUAGE_PATH"; do
         [ -n "$luci_budget_path" ] || continue
+        if [ "$luci_budget_path" = "$LUCI_APP_PATH" ]; then
+            [ "${LUCI_APP_NEEDED:-1}" != 0 ] || continue
+        else
+            [ "${LUCI_LANGUAGE_NEEDED:-1}" != 0 ] || continue
+        fi
         luci_sizes=$(ddnsto_pinned_package_sizes "$luci_budget_path") || return 11
         set -- $luci_sizes
         [ "$#" = 2 ] || return 11
@@ -57,8 +62,9 @@ ddnsto_luci_plan() {
     installer_space_budget "$OW_DOWNLOAD_BYTES" "$OW_EXPANDED_BYTES" "$OW_DOWNLOAD_BYTES" 4194304 || return $?
     OW_REQUIRED_BYTES=$INSTALLER_REQUIRED_BYTES; OW_TEMP_REQUIRED_BYTES=$OW_REQUIRED_BYTES
     if [ "$OW_TMP_MODE" = 1 ]; then
-        installer_space_budget 0 "$OW_EXPANDED_BYTES" 0 4194304 || return $?
-        OW_REQUIRED_BYTES=$INSTALLER_REQUIRED_BYTES
+        OW_DATABASE_BYTES=$(ddnsto_openwrt_database_bytes) || return 12
+        OW_REQUIRED_BYTES=$((OW_EXPANDED_BYTES + OW_DATABASE_BYTES + 65536))
+        OW_LOWSPACE=1
     fi
 }
 
@@ -91,7 +97,7 @@ ddnsto_luci_repair() (
             opkg) installer_package_command install install --force-reinstall "$PACKAGE_CACHE/$luci_package.$pkg_ext" ;;
             apk) installer_package_command add add --allow-untrusted "$PACKAGE_CACHE/$luci_package.$pkg_ext" ;;
         esac || {
-            luci_next='检查包管理器依赖和剩余空间；当前页面包依赖 luci-lua-runtime 和 block-mount；不要卸载客户端'
+            luci_next='检查包管理器依赖和剩余空间；当前页面包需要可用的 LuCI Lua 运行库；不要卸载客户端'
             if [ "$LUCI_LEGACY" = 1 ]; then
                 luci_next='已选择旧 LuCI 兼容包；检查 libc、ddnsto、block-mount 包记录和剩余空间，不要卸载客户端或强制忽略依赖'
             fi
@@ -110,17 +116,6 @@ ddnsto_luci_repair() (
 )
 
 ddnsto_ensure_luci() {
-    if command -v ddnsto_openwrt_existing_zig >/dev/null 2>&1 && ddnsto_openwrt_existing_zig; then
-        luci_flash=$("$ZSETUP_BIN" storage / get available_bytes) || return 12
-        case "$luci_flash" in ''|*[!0-9]*) return 12 ;; esac
-        if [ "$luci_flash" -lt 8388608 ]; then
-            ddnsto_luci_note skipped_low_space
-            luci_notice="低空间模式：使用 Zig lite $(ddnsto_pinned_version zig)，下载缓存在内存中；闪存空间有限，未额外安装 LuCI 管理页面。"
-            printf '%s\n' "$luci_notice"
-            [ -z "${DDNSTO_FLOW_DIR:-}" ] || printf '%s\n' "$luci_notice" >> "$DDNSTO_FLOW_DIR/notice"
-            return 0
-        fi
-    fi
     ddnsto_luci_scan || return $?
     if ! ddnsto_ow_has_package luci-base && ! ddnsto_ow_has_package luci; then
         ddnsto_luci_note not_applicable

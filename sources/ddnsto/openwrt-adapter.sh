@@ -154,7 +154,11 @@ ddnsto_openwrt_existing_zig() (
     zig_binary=${DDNSTO_OPENWRT_BIN_PATH:-/usr/sbin/ddnstod}
     [ -f "$zig_binary" ] && [ ! -L "$zig_binary" ] || return 1
     zig_expected=$(ddnsto_openwrt_zig_sha "$arch") || return 1
-    [ "$("$ZSETUP_BIN" checksum "$zig_binary" 2>/dev/null)" = "$zig_expected" ]
+    zig_actual=$("$ZSETUP_BIN" checksum "$zig_binary" 2>/dev/null) || return 1
+    [ "$zig_actual" != "$zig_expected" ] || return 0
+    command -v ddnsto_openwrt_legacy_zig_sha >/dev/null 2>&1 || return 1
+    zig_legacy=$(ddnsto_openwrt_legacy_zig_sha "$arch") || return 1
+    [ "$zig_actual" = "$zig_legacy" ]
 )
 
 ddnsto_openwrt_budget() {
@@ -197,7 +201,7 @@ ddnsto_openwrt_budget() {
 }
 
 ddnsto_openwrt_plan() {
-    OW_TMP_MODE=0; OW_LOWSPACE=0
+    OW_TMP_MODE=0; OW_LOWSPACE=0; OW_REINSTALL=0
     # Custom work paths retain their established persistent-storage contract.
     # Only a proven separate memory filesystem receives the split budget.
     if [ -z "${installer_work_dir:-${ZSETUP_WORK_DIR:-}}" ] &&
@@ -217,6 +221,10 @@ ddnsto_openwrt_plan() {
         if [ "$mem_mb" -gt 0 ] && [ "$mem_mb" -lt 900 ]; then SELECTED_VERSION=lite; else SELECTED_VERSION=standard; fi
     fi
     case "$SELECTED_VERSION" in lite|standard) ;; *) return 2 ;; esac
+    # Keep a verified Zig installation on its implementation during upgrades.
+    if [ -z "${FORCE_VERSION:-}" ] && [ -n "${ensure_current:-}" ] && ddnsto_openwrt_existing_zig; then
+        SELECTED_VERSION=zig
+    fi
     ddnsto_openwrt_budget || return $?
     ow_available=$("$ZSETUP_BIN" storage / get available_bytes) || return 12
     case "$ow_available" in ''|*[!0-9]*)
@@ -262,6 +270,16 @@ ddnsto_openwrt_plan() {
             SELECTED_VERSION=zig
             ddnsto_openwrt_budget || return $?
         fi
+    fi
+    if [ "$ow_available" -lt "$OW_REQUIRED_BYTES" ] &&
+        command -v ddnsto_reinstall_eligible >/dev/null 2>&1 && ddnsto_reinstall_eligible; then
+        # Only preparation needs this floor. Audited remove/reinstall can free
+        # the prior client; preserve full RAM budgets and authenticated rollback.
+        OW_REINSTALL=1
+        OW_DOWNLOAD_BYTES=$((OW_DOWNLOAD_BYTES + 1048576))
+        OW_REQUIRED_BYTES=$((OW_DATABASE_BYTES + 65536))
+        OW_TEMP_REQUIRED_BYTES=$((OW_TEMP_REQUIRED_BYTES + 8388608))
+        printf '%s\n' 'DDNSTO：将检查低空间卸载重装条件；备份和下载完成前不会停止现有服务。' >&2
     fi
     if [ "$ow_available" -lt "$OW_REQUIRED_BYTES" ]; then
         is_path=/; is_needed=$OW_REQUIRED_BYTES; is_available=$ow_available

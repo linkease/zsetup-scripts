@@ -24,3 +24,9 @@ curl -fsSL https://web.toany.net/ddnsto-test/install.sh | sh -s -- --token '用�
 执行后检查 `apk list --installed ddnsto`、`/usr/sbin/ddnstod -v`、
 `ubus call service list '{"name":"ddnsto"}'`、配置摘要和磁盘空间。
 Zig 客户端可能具有父/子进程；以 procd 实例和进程父子关系确认运行，不把父子进程误判成两次安装。
+
+2026-12-11 已验证保留 Zig 4.2.2 补齐新版 LuCI 4.2.8-r2，未安装 block-mount。
+详见 [LuCI 低空间验收](verification/2026-12-11-ddnsto-release-lowspace-luci.md)。
+
+2026-12-11 用户授权卸载重装后，该设备实际客户端已是 Zig 4.2.9，LuCI 4.2.8-r2，
+配置保留；sync 后剩余约 952 KiB。见 [4.2.9 升级记录](verification/2026-12-11-ddnsto-release-zig429.md)。

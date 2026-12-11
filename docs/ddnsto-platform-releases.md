@@ -99,3 +99,25 @@ systemd Zig 需要已有 jq；不会在小容量设备自动安装额外依赖�
 下载、解压和包缓存计入独立内存预算。低空间跳过额外 LuCI 安装并明确提示。
 详见 [低空间验收](verification/2026-12-10-ddnsto-release-lowspace.md)
 及 [固定回归设备](ddnsto-test-devices.md)。
+
+### 0.4.6：低空间 LuCI 补齐
+
+新版 LuCI 4.2.8-r2 不再强制依赖 block-mount，旧 backup 包不受影响。
+移除低于 8 MiB 无条件跳过页面的规则；确认 tmpfs 后按缺失包展开空间、包数据库重写和 64 KiB 余量检查闪存，
+下载缓存仍留在 RAM。见 [真机验收](verification/2026-12-11-ddnsto-release-lowspace-luci.md)。
+
+### 0.4.7：OpenWrt Zig 4.2.9
+
+OpenWrt `zig_client_version` 更新为 4.2.9，并替换四架构 IPK/APK 的大小及摘要。
+选择 Zig 时新装目标为 4.2.9，空间不足明确失败，不回退旧 Zig。
+ARM64 新版比 4.2.2 更大，约 2 MiB 设备是否可装须按当前包数据库和剩余空间重新计算。
+Linux 裸 Zig 下载文件仍为既有 4.2.1，本次未替其虚改版本。
+详见 [产品与验证记录](verification/2026-12-11-ddnsto-release-zig429.md)。
+
+### 0.4.8 低空间升级候选
+
+对已核验的 ARM64 APK3 / UBIFS Zig4.2.2 →4.2.9，普通升级空间不足时，
+在私有内存目录备齐新旧包和配置后执行卸载重装；可处理的失败执行旧版恢复。
+仅包含已审核的 LuCI 配套包，不扩展到未知依赖。断电或重启不保证RAM备份恢复。
+候选已执行真机安装；后续SSH断连导致独立复核待补，固定测试入口尚未切换。
+详见 [验收记录](verification/2026-12-11-ddnsto-release-reinstall.md)。

@@ -92,7 +92,12 @@ ddnsto_openwrt() {
         ddnsto_verified_download "$product_path" "$package_cache/$package" "$digest" || return $?
     done
     status '[4/4] Installing DDNSTO packages...'
-    ddnsto_openwrt_apply
+    if [ "${OW_REINSTALL:-0}" = 1 ]; then
+        ddnsto_reinstall_prepare || return $?
+        ddnsto_reinstall_apply
+    else
+        ddnsto_openwrt_apply
+    fi
 }
 
 # Package hooks run while the retained-config wrapper has disabled the service.
