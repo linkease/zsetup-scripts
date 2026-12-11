@@ -9,12 +9,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class LuCI(unittest.TestCase):
-    def run_case(self, *, complete=False, headless=False, failure='', missing_file=False, modern=False, version='4.2.8', pm='opkg', runtime=False, language=True):
+    def run_case(self, *, complete=False, headless=False, failure='', missing_file=False, modern=False, version='4.2.8', pm='opkg', runtime=False, language=True, block=True):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
             for d in ('usr/lib/lua/luci/controller', 'www/luci-static/ddnsto', 'usr/lib/lua/luci/model/cbi', 'usr/lib/lua/luci/view/ddnsto', 'usr/lib/lua/luci/i18n', 'flow', 'transaction'):
                 (p / d).mkdir(parents=True)
             packages = ['ddnsto'] + ([] if headless else ['luci-base', 'luci-compat', 'block-mount'])
+            if not block and 'block-mount' in packages:
+                packages.remove('block-mount')
             if runtime or pm == 'apk':
                 packages.append('luci-lua-runtime')
             if complete:
@@ -90,6 +92,31 @@ ddnsto_ensure_openwrt
         self.assertNotIn('luci-lua-runtime', actions)
         self.assertNotIn('ddnsto_x86', actions)
         self.assertIn('luci=ready', events)
+
+    def test_modern_ui_does_not_require_block_mount(self):
+        r, actions, events = self.run_case(pm='apk', block=False)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('luci-app-ddnsto.apk', actions)
+        self.assertIn('luci=ready', events)
+
+    def test_tmpfs_ui_budget_fits_one_mib_flash(self):
+        script = f"""
+set -eu
+. "{ROOT}/lib/install-storage.sh"
+. "{ROOT}/sources/ddnsto/product-pins.sh"
+. "{ROOT}/sources/ddnsto/openwrt-adapter.sh"
+. "{ROOT}/sources/ddnsto/openwrt-luci.sh"
+package_manager=apk; ZSETUP_BIN=probe
+probe() {{ printf true; }}
+ddnsto_openwrt_database_bytes() {{ printf 550000; }}
+LUCI_APP_NEEDED=1; LUCI_LANGUAGE_NEEDED=1
+ddnsto_luci_plan
+[ "$OW_REQUIRED_BYTES" -lt 1048576 ]
+[ "$OW_REQUIRED_BYTES" -gt 800000 ]
+[ "$OW_TEMP_REQUIRED_BYTES" -gt "$OW_REQUIRED_BYTES" ]
+"""
+        r = subprocess.run(['sh', '-c', script], text=True, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_complete_install_is_noop(self):
         r, actions, events = self.run_case(complete=True)
@@ -174,7 +201,7 @@ set -eu
 ZSETUP_WORK_DIR=/fixture
 package_manager=opkg
 installer_space_budget() {{
-    [ "$1" = 76726 ] && [ "$2" = 368640 ] && [ "$3" = 76726 ] || return 99
+    [ "$1" = 77159 ] && [ "$2" = 368640 ] && [ "$3" = 77159 ] || return 99
     INSTALLER_REQUIRED_BYTES=4716396
 }}
 ddnsto_luci_plan

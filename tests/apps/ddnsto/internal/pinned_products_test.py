@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[4]
 HISTORY = json.loads((ROOT / 'docs/ddnsto-artifacts-2026-11-03.json').read_text())
 EXPECTED = {x['source_path']: x['sha256'] for x in HISTORY['files']
             if not x['source_path'].endswith(('VERSION', 'VERSION_LITE'))}
+LUCI_RELEASE = json.loads((ROOT / 'docs/verification/2026-12-11-luci-products.json').read_text())
+EXPECTED.update({x['source_path']: x['sha256'] for x in LUCI_RELEASE['files']})
 HARNESS = r'''
 . "$BUSINESS"
 . "$LIBRARY/install-bounds.sh"

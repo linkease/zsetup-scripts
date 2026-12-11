@@ -72,7 +72,7 @@ ddnsto_ensure_entry
         self.assertFalse(reached or prefix)
         self.assertIn('E_SPACE', result.stderr)
         self.assertIn('16777216', result.stderr)
-        self.assertIn('35267027', result.stderr)
+        self.assertIn('35231858', result.stderr)
         self.assertIn('路径 /', result.stderr)
         self.assertIn('error=E_SPACE', log)
         self.assertNotIn('must-not-appear', result.stdout + result.stderr + log)
