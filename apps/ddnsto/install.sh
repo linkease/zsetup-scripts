@@ -760,9 +760,9 @@ ddnsto_entry_appliance() (
     trap 'exit 129' HUP
     trap 'exit 130' INT
     trap 'exit 143' TERM
-    entry_digest='b4b2ef44c2ff4716c3bb81cd218a2474b795b8d4d66c6b9a256a7337f6968693'
-    entry_size='845109'
-    entry_relative='ddnsto/versions/0.4.8/install.sh'
+    entry_digest='e49e45065bb6179a157f8f7afa4988f0d6334dea7ddafe50199d3f37ae1ce031'
+    entry_size='845693'
+    entry_relative='ddnsto/versions/0.4.9/install.sh'
     if [ "$DDNSTO_ENTRY_LEGACY" = 1 ]; then
         entry_ok=0
         for entry_base in $CONFIG_PRIMARY_URLS "$CONFIG_FALLBACK_URL"; do

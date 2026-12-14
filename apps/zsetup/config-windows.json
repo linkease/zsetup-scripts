@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "config_version": "apps-69fdc5044de8",
+  "config_version": "apps-3d7ca6f2a4bc",
   "source_groups": [
     {
       "id": "release",
@@ -30,10 +30,10 @@
       "os": "windows",
       "package_manager": "*",
       "arch": "x86_64",
-      "path": "zsetup-scripts/apps/ddnsto/versions/0.4.8/install.ps1",
+      "path": "zsetup-scripts/apps/ddnsto/versions/0.4.9/install.ps1",
       "background": false,
       "source_group": "release",
-      "sha256": "c33ab0cac5b6044ae165abae13336977e57d7f9a20865aea30833ac085edd382",
+      "sha256": "395e4037225a2beab9adedbdf1df4175baef2ed89c7d09a570823b4bef2a59dc",
       "size": 73468,
       "min_version": "0.5.0"
     },

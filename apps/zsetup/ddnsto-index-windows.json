@@ -6,15 +6,15 @@
       "os": "windows",
       "package_manager": "*",
       "arch": "x86_64",
-      "sha256": "c33ab0cac5b6044ae165abae13336977e57d7f9a20865aea30833ac085edd382",
+      "sha256": "395e4037225a2beab9adedbdf1df4175baef2ed89c7d09a570823b4bef2a59dc",
       "background": false,
       "min_version": "0.1.0",
       "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.4.8/install.ps1",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.4.8/install.ps1",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.4.8/install.ps1"
+        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.4.9/install.ps1",
+        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.4.9/install.ps1",
+        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.4.9/install.ps1"
       ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.4.8/install.ps1"
+      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.4.9/install.ps1"
     }
   ]
 }

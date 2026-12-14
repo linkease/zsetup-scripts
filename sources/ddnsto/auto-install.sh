@@ -107,6 +107,10 @@ ddnsto_flow_finish() {
             installing) printf '%s\n' '当前状态：安装未完成；恢复已由平台执行器尝试，需检查残留状态。' >&2 ;;
             *) printf '%s\n' '当前状态：未确认安装完成；未自动换绑或卸载。' >&2 ;; esac
         printf '\n===== 下一步 =====\n%s\n' "$flow_next" >&2
+        if [ "$flow_state" = checking ] && [ -f "$DDNSTO_FLOW_DIR/checks.txt" ]; then
+            # Only curated path diagnostics, never replay arbitrary check output.
+            sed -n '/^只读检查命令：ls -ldn /p' "$DDNSTO_FLOW_DIR/checks.txt" >&2
+        fi
         [ ! -f "$DDNSTO_FLOW_DIR/manual" ] || cat "$DDNSTO_FLOW_DIR/manual" >&2
     fi
     printf 'exit_code=%s\n' "$flow_rc" >> "$DDNSTO_FLOW_DIR/events.log"
@@ -140,7 +144,7 @@ ddnsto_ensure_entry() {
         printf '%s\n' 'DDNSTO：正在自检环境与历史安装问题…' >&2
         if ! ddnsto_doctor_collect > "$DDNSTO_FLOW_DIR/checks.txt" 2>&1; then
             if [ ! -f "$DDNSTO_FLOW_DIR/reason" ]; then
-                ddnsto_flow_error E_PREFLIGHT '自检发现阻塞项，尚未执行修复或安装' '请查看下列阻塞项；完整证据在详细自检记录中' || :
+                ddnsto_flow_error E_PREFLIGHT '自检发现阻塞项，尚未执行修复或安装' '请按阻塞项指引处理；如有下方只读检查命令，请执行并提供输出' || :
             fi
             exit 2
         fi
