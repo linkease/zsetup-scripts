@@ -27,6 +27,24 @@ ddnsto_ensure_entry
             self.assertEqual((r.stdout + r.stderr).count('DDNSTO [E_ROOT_MANUAL]'), 1)
             self.assertNotIn('E_PREFLIGHT', r.stderr)
             self.assertTrue(list(Path(tmp).glob('ddnsto-result.*/checks.txt')))
+    def test_path_blocker_prints_copyable_command_under_next_steps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = (ROOT / 'sources/ddnsto/doctor.sh').read_text() + '\n' + (ROOT / 'sources/ddnsto/auto-install.sh').read_text() + """
+detected_platform=linux
+ddnsto_doctor_collect() {
+    DOCTOR_BLOCKED=0
+    ddnsto_doctor_path() { printf '%s' '/etc/example path'; return 1; }
+    ddnsto_doctor_paths '/etc/example path/config'
+    return 1
+}
+ddnsto_ensure_entry
+"""
+            r=subprocess.run(['sh','-eu','-c',script],env=os.environ|{'TMPDIR':tmp},capture_output=True,text=True)
+            self.assertEqual(r.returncode,2)
+            next_steps=r.stderr.split('===== 下一步 =====')[1]
+            self.assertIn("只读检查命令：ls -ldn '/etc/example path'",next_steps)
+            self.assertEqual(r.stderr.count("只读检查命令：ls -ldn '/etc/example path'"),1)
+
     def test_known_root_blocker_not_counted_again_for_three_paths(self):
         r, log = self.run_rules('''
 DOCTOR_BLOCKED=1; DOCTOR_ROOT_BLOCKED=1; DOCTOR_LOG="$REPORT/checks.log"
