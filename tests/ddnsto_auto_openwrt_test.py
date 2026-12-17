@@ -128,6 +128,17 @@ ddnsto_ensure_ow_running
             result = self.invoke(body="opkg() { printf '%s\\n' 'ddnsto - " + version + "'; }; ddnsto_ensure_ow_version")
             self.assertEqual(result.returncode, expected, result.stderr)
 
+    def test_kwrt_hyphen_architecture_version(self):
+        for version, arch, expected in [('4.2.9-aa64-1','aarch64',0),
+                                       ('4.2.9-aa64-r2','aarch64',0),
+                                       ('4.2.9-aa64-1','x86_64',2),
+                                       ('4.2.9-rc1-1','aarch64',2),
+                                       ('4.2.9-aa64-','aarch64',2)]:
+            with self.subTest(version=version, arch=arch):
+                result=self.invoke(body="arch="+arch+"; opkg() { printf '%s\\n' 'ddnsto - "+version+"'; }; ddnsto_ensure_ow_version")
+                self.assertEqual(result.returncode,expected,result.stderr)
+                if expected == 0: self.assertEqual(result.stdout.strip(),'4.2.9')
+
     def test_official_architecture_suffix_matches_device(self):
         for arch, suffix in [('x86_64', '8664'), ('aarch64', 'aa64'),
                              ('armv7', 'aa32'), ('mipsel', '1b0c')]:
