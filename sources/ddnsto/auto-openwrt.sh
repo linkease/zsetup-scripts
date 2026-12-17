@@ -96,6 +96,14 @@ EOF
     else
         exit 2
     fi
+    # Some opkg builds encode the architecture with a hyphen instead of ~.
+    # Normalize only known tags; the device match and revision checks below
+    # still reject mismatched architectures and prerelease strings.
+    case "$installed" in
+        *-aa64-*|*-aa32-*|*-8664-*|*-1b0c-*)
+            installed="${installed%%-*}~${installed#*-}"
+            ;;
+    esac
     # Official OpenWrt packages use PKG_SOURCE_DATE~ARCH_HEXCODE-rREV.
     # Accept only the publisher's exact architecture tag, not arbitrary
     # tilde/prerelease versions, and compare the underlying client release.
