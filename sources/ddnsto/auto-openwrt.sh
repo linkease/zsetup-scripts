@@ -138,21 +138,34 @@ ddnsto_ensure_ow_pid() {
 }
 
 ddnsto_ensure_ow_running() {
-    ensure_pid=$(ddnsto_ensure_ow_pid) || return 13
-    case "$ensure_pid" in ''|0|*[!0-9]*) return 13 ;; esac
-    ensure_probe=0
-    while [ "$ensure_probe" -lt 3 ]; do
-        "$service_path" status >/dev/null 2>&1 || return 13
-        [ "$(ddnsto_ensure_ow_pid)" = "$ensure_pid" ] || return 13
+    ensure_previous_pid=; ensure_stable=0; ensure_probe=0
+    while [ "$ensure_probe" -lt 10 ]; do
+        ensure_pid=$(ddnsto_ensure_ow_pid) || ensure_pid=
+        case "$ensure_pid" in ''|0|*[!0-9]*) ensure_pid= ;; esac
+        if [ -n "$ensure_pid" ] && "$service_path" status >/dev/null 2>&1; then
+            if [ "$ensure_pid" = "$ensure_previous_pid" ]; then
+                ensure_stable=$((ensure_stable + 1))
+            else ensure_stable=1; fi
+            ensure_previous_pid=$ensure_pid
+            [ "$ensure_stable" -lt 3 ] || return 0
+        else
+            ensure_stable=0; ensure_previous_pid=
+        fi
         ensure_probe=$((ensure_probe + 1))
-        [ "$ensure_probe" = 3 ] || sleep 1
+        [ "$ensure_probe" = 10 ] || sleep 1
     done
+    ddnsto_flow_error E_SERVICE_STABILITY '未能在启动等待期内确认服务和同一 PID 连续稳定运行' '请检查 /etc/init.d/ddnsto status 和 procd 状态；服务可能稍后启动，保留配置，不要卸载' || :
+    return 13
 }
 
 ddnsto_ensure_ow_start() {
     ddnsto_ensure_ow_account || return $?
     ddnsto_flow_note starting
-    ( ACTION=start; TOKEN=; ddnsto_openwrt_local ) || return $?
+    ( ACTION=start; TOKEN=; ddnsto_openwrt_local ) || {
+        ensure_start_rc=$?
+        ddnsto_flow_error E_SERVICE_START '路由器服务启用或启动检查失败' '请检查 /etc/init.d/ddnsto status 和服务日志；配置保留' || :
+        return "$ensure_start_rc"
+    }
     ddnsto_ensure_ow_running || return 13
 }
 
