@@ -113,11 +113,20 @@ ddnsto_ensure_ow_locked
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.splitlines()[-1], expected)
 
-    def test_running_requires_same_procd_pid(self):
+    def test_startup_pid_transition_can_settle(self):
         result = self.invoke(body='''
 ensure_pid_fixture=123
 ddnsto_ensure_ow_pid() { printf '%s' "$ensure_pid_fixture"; }
 sleep() { ensure_pid_fixture=456; }
+ddnsto_ensure_ow_running
+''')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_running_requires_same_procd_pid(self):
+        result = self.invoke(body='''
+ensure_pid_fixture=123
+ddnsto_ensure_ow_pid() { printf '%s' "$ensure_pid_fixture"; }
+sleep() { ensure_pid_fixture=$((ensure_pid_fixture + 1)); }
 ddnsto_ensure_ow_running
 ''')
         self.assertEqual(result.returncode, 13, result.stderr)
