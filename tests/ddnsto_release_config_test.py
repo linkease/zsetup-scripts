@@ -61,10 +61,10 @@ class ReleaseConfigurationTests(unittest.TestCase):
             path = Path(directory) / 'pins.sh'
             path.write_text(rendered['product-pins.sh'])
             result = subprocess.run(['sh', '-c', '. "$1"; ddnsto_pinned_version standard linux; '
-                                     'ddnsto_pinned_version standard; ddnsto_pinned_version lite',
+                                     'ddnsto_pinned_version standard; ddnsto_pinned_version zig',
                                      'test', str(path)], text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(result.stdout.splitlines(), ['9.8.7', '8.7.6', '8.7.6'])
+            self.assertEqual(result.stdout.splitlines(), ['9.8.7', '8.7.6', config['platforms']['openwrt']['zig_client_version']])
 
     def test_malformed_version_and_digest_fail_closed(self):
         builder = self.builder()

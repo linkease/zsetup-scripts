@@ -15,6 +15,10 @@ EXPECTED = {x['source_path']: x['sha256'] for x in HISTORY['files']
             if not x['source_path'].endswith(('VERSION', 'VERSION_LITE'))}
 LUCI_RELEASE = json.loads((ROOT / 'docs/verification/2026-12-11-luci-products.json').read_text())
 EXPECTED.update({x['source_path']: x['sha256'] for x in LUCI_RELEASE['files']})
+for channel, record in [('standard','2026-12-17-openwrt-standard429-products.json'),('lite','2026-12-11-openwrt-zig429-products.json')]:
+    for x in json.loads((ROOT / 'docs/verification' / record).read_text()):
+        folder=channel+('-apk' if x['format']=='apk' else '')
+        EXPECTED[f"openwrt/{folder}/4.2.9/ddnsto_{x['arch']}.{x['format']}"]=x['sha256']
 HARNESS = r'''
 . "$BUSINESS"
 . "$LIBRARY/install-bounds.sh"
@@ -30,6 +34,7 @@ ddnsto_verified_download() {
     printf 'PRODUCT %s %s\n' "$1" "$3"
     product_count=$((product_count + 1))
     # End before package mutation; the native namespace suite tests installation.
+    [ "$VARIANT" != lite ] || return 77
     [ "$product_count" -lt 3 ] || return 77
 }
 installer_package_cache() { PACKAGE_CACHE=$TEST_ROOT/cache; }
@@ -41,7 +46,8 @@ work_dir=$TEST_ROOT/work
 transaction_dir=$TEST_ROOT/transaction
 package_manager=$PM
 arch=$ARCH
-fixture_storage() { [ "$1" = storage ] || return 99; printf '1073741824\n'; }
+ddnsto_openwrt_database_bytes() { printf '512000\n'; }
+fixture_storage() { case "$*" in *memory_backed*) printf 'true\n'; return 0 ;; esac; [ "$1" = storage ] || return 99; printf '1073741824\n'; }
 ZSETUP_BIN=fixture_storage
 ddnsto_openwrt_plan
 ddnsto_openwrt
@@ -90,7 +96,7 @@ ddnsto_verified_download product "$2/package" "$3"
 
     def test_all_openwrt_targets_use_existing_paths_and_pinned_digests(self):
         for pm, ext in [('opkg', 'ipk'), ('apk', 'apk')]:
-            for variant, version in [('standard', '4.2.8'), ('lite', '4.2.8')]:
+            for variant, version in [('standard', '4.2.9'), ('lite', '4.2.9')]:
                 for arch, member in [('x86_64', 'x86_64'), ('aarch64', 'aarch64'), ('armv7', 'arm'), ('mipsel', 'mipsel')]:
                     with self.subTest(pm=pm, variant=variant, arch=arch), tempfile.TemporaryDirectory() as tmp:
                         # The shared tool fixture models package ownership and
@@ -117,6 +123,7 @@ ddnsto_verified_download product "$2/package" "$3"
                         folder = variant + ('-apk' if pm == 'apk' else '')
                         paths = [f'openwrt/{folder}/{version}/ddnsto_{member}.{ext}',
                                  f'openwrt/luci-app-ddnsto.{ext}', f'openwrt/luci-i18n-ddnsto-zh-cn.{ext}']
+                        if variant == 'lite': paths=paths[:1]
                         actual = [line.split()[1:] for line in result.stdout.splitlines() if line.startswith('PRODUCT ')]
                         self.assertEqual(actual, [[path, EXPECTED[path]] for path in paths])
                         self.assertNotIn('UNEXPECTED_METADATA', result.stdout)

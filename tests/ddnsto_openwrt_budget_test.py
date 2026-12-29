@@ -110,11 +110,11 @@ if ddnsto_openwrt_existing_zig; then exit 99; fi
         self.assertEqual(result.returncode, 12, result.stderr)
         self.assertIn('路径 /tmp', result.stderr)
 
-    def test_low_tmp_space_also_selects_smaller_lite(self):
-        lite_combined = int(self.plan(force='lite').stdout.split()[3])
-        result = self.plan(tmp_memory='true', tmp_available=lite_combined)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue(result.stdout.startswith('lite '), result.stdout)
+    def test_lite_selector_uses_zig_and_requires_tmpfs(self):
+        self.assertEqual(self.plan(force='lite').returncode,12)
+        r=self.plan(force='lite',tmp_memory='true')
+        self.assertEqual(r.returncode,0,r.stderr)
+        self.assertTrue(r.stdout.startswith('zig '))
 
     def test_explicit_work_directory_preserves_combined_budget(self):
         result = self.plan(tmp_memory='true', work='/custom/work')
@@ -129,26 +129,11 @@ if ddnsto_openwrt_existing_zig; then exit 99; fi
         self.assertEqual(result.returncode, 0, result.stderr)
         variant, download, expanded, budget = result.stdout.split()
         self.assertEqual(variant, 'standard')
-        self.assertEqual(int(download), 4434096 + 75277 + 1294)
-        self.assertEqual(int(expanded), 11149312 + 327680 + 40960)
+        self.assertEqual(int(download), 4435495 + 75277 + 1294)
+        self.assertEqual(int(expanded), 11210752 + 327680 + 40960)
         subtotal = int(download) * 2 + int(expanded) + 4194304
         self.assertEqual(int(budget), subtotal + (subtotal + 9) // 10 + 8388608)
         self.assertLess(int(budget), 40 * 1048576)
-
-    def test_low_space_selects_lite_even_on_high_memory_router(self):
-        standard = self.plan()
-        lite = self.plan(force='lite')
-        self.assertEqual(standard.returncode, 0, standard.stderr)
-        self.assertEqual(lite.returncode, 0, lite.stderr)
-        threshold = int(lite.stdout.split()[3])
-        self.assertLess(threshold, int(standard.stdout.split()[3]))
-        result = self.plan(available=threshold)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue(result.stdout.startswith('lite '), result.stdout)
-        self.assertIn('空间', result.stderr)
-        result = self.plan(available=threshold - 1)
-        self.assertEqual(result.returncode, 12, result.stderr)
-        self.assertIn('E_SPACE', result.stderr)
 
     def test_explicit_standard_is_not_silently_replaced(self):
         result = self.plan(available=1, force='standard')
@@ -158,24 +143,14 @@ if ddnsto_openwrt_existing_zig; then exit 99; fi
     def test_existing_memory_preference_is_preserved(self):
         result = self.plan(memory=256)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue(result.stdout.startswith('lite '))
-
-    def test_larger_lite_exception_is_not_used_as_space_fallback(self):
-        standard = self.plan(arch='mipsel', force='standard')
-        lite = self.plan(arch='mipsel', force='lite')
-        self.assertEqual(standard.returncode, 0, standard.stderr)
-        self.assertEqual(lite.returncode, 0, lite.stderr)
-        self.assertGreater(int(lite.stdout.split()[3]), int(standard.stdout.split()[3]))
-        result = self.plan(arch='mipsel', available=int(standard.stdout.split()[3]) - 1)
-        self.assertEqual(result.returncode, 12, result.stderr)
-        self.assertNotIn('正在检查 lite', result.stderr)
+        self.assertTrue(result.stdout.startswith('standard '))
 
     def test_all_package_architectures_and_managers_have_budgets(self):
         for arch in ('x86_64', 'aarch64', 'armv7', 'mipsel'):
             for manager in ('apk', 'opkg'):
                 for force in ('lite', 'standard'):
                     with self.subTest(arch=arch, manager=manager, force=force):
-                        result = self.plan(arch=arch, manager=manager, force=force)
+                        result = self.plan(arch=arch, manager=manager, force=force,tmp_memory='true')
                         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_unknown_space_and_unsupported_arch_fail_closed(self):
