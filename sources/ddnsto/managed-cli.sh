@@ -298,7 +298,7 @@ ddnsto_plan() {
             fi ;;
         openwrt:*)
             native_status=requires-package-preflight
-            client_version=standard-4.2.8-or-lite-4.2.8 ;;
+            client_version=standard-4.2.9-or-lite-4.2.9 ;;
     esac
     printf '%s\n' 'facts_source=local-preflight' "platform=$detected_platform" "arch=$arch" \
         "requested_method=$REQUESTED_METHOD" "native_status=$native_status" "client_version=$client_version" \

@@ -214,13 +214,9 @@ ddnsto_openwrt_plan() {
         armv7|arm) package_arch=arm ;;
         *) return 2 ;;
     esac
-    SELECTED_VERSION=${FORCE_VERSION:-}
-    if [ -z "$SELECTED_VERSION" ]; then
-        mem_mb=${DDNSTO_MEM_MB:-${ZSETUP_MEMORY_TOTAL_MB:-$("$ZSETUP_BIN" context get memory_total_mb)}}
-        case "$mem_mb" in ''|*[!0-9]*) mem_mb=0 ;; esac
-        if [ "$mem_mb" -gt 0 ] && [ "$mem_mb" -lt 900 ]; then SELECTED_VERSION=lite; else SELECTED_VERSION=standard; fi
-    fi
-    case "$SELECTED_VERSION" in lite|standard) ;; *) return 2 ;; esac
+    SELECTED_VERSION=${FORCE_VERSION:-standard}
+    # Preserve the public lightweight selector, but never select Micro packages.
+    case "$SELECTED_VERSION" in lite) SELECTED_VERSION=zig ;; standard|zig) ;; *) return 2 ;; esac
     # Keep a verified Zig installation on its implementation during upgrades.
     if [ -z "${FORCE_VERSION:-}" ] && [ -n "${ensure_current:-}" ] && ddnsto_openwrt_existing_zig; then
         SELECTED_VERSION=zig
@@ -234,21 +230,6 @@ ddnsto_openwrt_plan() {
     if [ "$OW_TMP_MODE" = 1 ]; then
         ow_tmp_available=$("$ZSETUP_BIN" storage /tmp get available_bytes) || return 12
         case "$ow_tmp_available" in ''|*[!0-9]*) ddnsto_openwrt_storage_error 'temporary space unknown'; return 12 ;; esac
-    fi
-    if { [ "$ow_available" -lt "$OW_REQUIRED_BYTES" ] || [ "$ow_tmp_available" -lt "$OW_TEMP_REQUIRED_BYTES" ]; } &&
-        [ -z "${FORCE_VERSION:-}" ] && [ "$SELECTED_VERSION" = standard ]; then
-        ow_standard_required=$OW_REQUIRED_BYTES
-        ow_standard_temp=$OW_TEMP_REQUIRED_BYTES
-        SELECTED_VERSION=lite
-        ddnsto_openwrt_budget || return $?
-        if [ "$OW_REQUIRED_BYTES" -lt "$ow_standard_required" ] &&
-            [ "$OW_TEMP_REQUIRED_BYTES" -le "$ow_standard_temp" ]; then
-            printf '%s\n' 'DDNSTO：安装空间不足以使用 standard，正在检查 lite 安装包…' >&2
-        else
-            # The 4.2.8 exception means lite is not smaller on every architecture.
-            SELECTED_VERSION=standard
-            ddnsto_openwrt_budget || return $?
-        fi
     fi
     if [ "$ow_available" -lt "$OW_REQUIRED_BYTES" ] && [ "$OW_TMP_MODE" = 1 ] &&
         [ "${FORCE_VERSION:-}" != standard ]; then

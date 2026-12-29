@@ -121,3 +121,10 @@ Linux 裸 Zig 下载文件仍为既有 4.2.1，本次未替其虚改版本。
 仅包含已审核的 LuCI 配套包，不扩展到未知依赖。断电或重启不保证RAM备份恢复。
 候选已执行真机安装；后续SSH断连导致独立复核待补，固定测试入口尚未切换。
 详见 [验收记录](verification/2026-12-11-ddnsto-release-reinstall.md)。
+
+### 0.4.12 OpenWrt 只保留 standard / Zig
+
+standard升级到4.2.9；移除历史Micro安装分支和4.2.8包摘要/空间配置。
+默认standard，空间不足时在验证tmpfs后尝试Zig4.2.9；原lite参数映射为Zig。
+CDN路径lite/4.2.9属于Zig，不表示继续安装Micro。
+核验及测试见 [发布记录](verification/2026-12-17-ddnsto-release-standard429.md)。

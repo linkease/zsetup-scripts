@@ -1,0 +1,74 @@
+[
+  {
+    "arch": "aarch64",
+    "format": "ipk",
+    "size": 4455874,
+    "sha256": "a9047c9161d0835b959a7d639c5030c318f3e34f670e4c15fb702e4b35092a7e",
+    "installed_budget": 11190272,
+    "binary_sha256": "5ef11827a5837c3141dee288cfcc32c2456210558ba76f5c8b5a849e91fe4df0",
+    "version": "4.2.9"
+  },
+  {
+    "arch": "aarch64",
+    "format": "apk",
+    "size": 4435495,
+    "sha256": "86991a9dfda9feed5f0b948e5bb839149b4f93adc50a7c0fcfea6a6bd8af2be9",
+    "installed_budget": 11210752,
+    "binary_sha256": "5ef11827a5837c3141dee288cfcc32c2456210558ba76f5c8b5a849e91fe4df0",
+    "version": "4.2.9"
+  },
+  {
+    "arch": "arm",
+    "format": "ipk",
+    "size": 3913647,
+    "sha256": "ad7e92033a28675dd86ff476f6c7c8c05b570d26e6fa28d3886b44f4c70ed2de",
+    "installed_budget": 4042752,
+    "binary_sha256": "6a9237900210d465ddcb24abc9bd73cdc9c249762751d8917f9a823da0c9e21b",
+    "version": "4.2.9"
+  },
+  {
+    "arch": "arm",
+    "format": "apk",
+    "size": 3917327,
+    "sha256": "7becf445761399f3b91b9c83a78cdd39d1f66e41347b74406048ac203d3a0f12",
+    "installed_budget": 4063232,
+    "binary_sha256": "6a9237900210d465ddcb24abc9bd73cdc9c249762751d8917f9a823da0c9e21b",
+    "version": "4.2.9"
+  },
+  {
+    "arch": "mipsel",
+    "format": "ipk",
+    "size": 3916825,
+    "sha256": "f5121aea159d8cfda808b704de52f9b236c760f3cdba2089834e97bc8413db98",
+    "installed_budget": 4055040,
+    "binary_sha256": "8d40f8fbaf201edcdac4a517c975d8bc1217a0b61f94a7b19ce8dd0f357801ee",
+    "version": "4.2.9"
+  },
+  {
+    "arch": "mipsel",
+    "format": "apk",
+    "size": 3919278,
+    "sha256": "3023db820e935764b2ba5a3c02679228861fa6147834dc01fce60a141a722969",
+    "installed_budget": 4075520,
+    "binary_sha256": "8d40f8fbaf201edcdac4a517c975d8bc1217a0b61f94a7b19ce8dd0f357801ee",
+    "version": "4.2.9"
+  },
+  {
+    "arch": "x86_64",
+    "format": "ipk",
+    "size": 4298518,
+    "sha256": "c8b3826453efb33fbb6878d710abbf9fc6e864ffa2c374d39fd7f235befbc98e",
+    "installed_budget": 4419584,
+    "binary_sha256": "f37bbf799eb5bb07278468ee95cb0afa7a45cf579d7c8dbbd236a804e36c3cf2",
+    "version": "4.2.9"
+  },
+  {
+    "arch": "x86_64",
+    "format": "apk",
+    "size": 4301149,
+    "sha256": "7749b1148809d1733ee201661cd2661920b148585f8c3ac1f07ef1ac4afe88d5",
+    "installed_budget": 4440064,
+    "binary_sha256": "f37bbf799eb5bb07278468ee95cb0afa7a45cf579d7c8dbbd236a804e36c3cf2",
+    "version": "4.2.9"
+  }
+]

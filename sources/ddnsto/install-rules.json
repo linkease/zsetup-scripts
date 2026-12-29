@@ -58,7 +58,7 @@
       "actions": ["install", "update", "status", "start", "stop", "restart", "repair", "configure", "uninstall"],
       "executors": ["opkg", "apk"],
       "requirements": ["root", "compatible-package-abi", "little-endian-mips-only"],
-      "client_versions": {"standard": "4.2.8", "lite": "4.2.8"},
+      "client_versions": {"standard": "4.2.9", "lite": "4.2.9"},
       "min_zsetup": "0.5.0",
       "zsetup_channel": "linux-stable",
       "native_canary_verified": false

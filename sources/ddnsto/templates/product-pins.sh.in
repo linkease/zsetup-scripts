@@ -1,7 +1,7 @@
 # Generated from templates/product-pins.sh.in and platform-releases.json; edit those sources, then run scripts/build-entrypoints.py.
 # Maintained product metadata; embedded in install.sh, never fetched at runtime.
 # HTTPS bytes verified 2026-11-03; see docs/ddnsto-artifacts-2026-11-03.json.
-# lite is the lightweight channel; 4.2.8 temporarily contains Micro binaries.
+# OpenWrt installs standard or Zig; lite URLs contain the pinned Zig product.
 # Size metadata is audited per artifact, never inferred from the channel name.
 
 ddnsto_process_product_metadata() {
@@ -52,14 +52,6 @@ ddnsto_pinned_package_sizes() {
         openwrt/standard-apk/@@openwrt.client_version@@/ddnsto_arm.apk) printf '%s %s\n' @@openwrt.openwrt_standard_apk_ddnsto_arm_apk_download_size@@ @@openwrt.openwrt_standard_apk_ddnsto_arm_apk_installed_size@@ ;;
         openwrt/standard-apk/@@openwrt.client_version@@/ddnsto_mipsel.apk) printf '%s %s\n' @@openwrt.openwrt_standard_apk_ddnsto_mipsel_apk_download_size@@ @@openwrt.openwrt_standard_apk_ddnsto_mipsel_apk_installed_size@@ ;;
         openwrt/standard-apk/@@openwrt.client_version@@/ddnsto_x86_64.apk) printf '%s %s\n' @@openwrt.openwrt_standard_apk_ddnsto_x86_64_apk_download_size@@ @@openwrt.openwrt_standard_apk_ddnsto_x86_64_apk_installed_size@@ ;;
-        openwrt/lite/@@openwrt.client_version@@/ddnsto_aarch64.ipk) printf '%s %s\n' @@openwrt.openwrt_lite_ddnsto_aarch64_ipk_download_size@@ @@openwrt.openwrt_lite_ddnsto_aarch64_ipk_installed_size@@ ;;
-        openwrt/lite/@@openwrt.client_version@@/ddnsto_arm.ipk) printf '%s %s\n' @@openwrt.openwrt_lite_ddnsto_arm_ipk_download_size@@ @@openwrt.openwrt_lite_ddnsto_arm_ipk_installed_size@@ ;;
-        openwrt/lite/@@openwrt.client_version@@/ddnsto_mipsel.ipk) printf '%s %s\n' @@openwrt.openwrt_lite_ddnsto_mipsel_ipk_download_size@@ @@openwrt.openwrt_lite_ddnsto_mipsel_ipk_installed_size@@ ;;
-        openwrt/lite/@@openwrt.client_version@@/ddnsto_x86_64.ipk) printf '%s %s\n' @@openwrt.openwrt_lite_ddnsto_x86_64_ipk_download_size@@ @@openwrt.openwrt_lite_ddnsto_x86_64_ipk_installed_size@@ ;;
-        openwrt/lite-apk/@@openwrt.client_version@@/ddnsto_aarch64.apk) printf '%s %s\n' @@openwrt.openwrt_lite_apk_ddnsto_aarch64_apk_download_size@@ @@openwrt.openwrt_lite_apk_ddnsto_aarch64_apk_installed_size@@ ;;
-        openwrt/lite-apk/@@openwrt.client_version@@/ddnsto_arm.apk) printf '%s %s\n' @@openwrt.openwrt_lite_apk_ddnsto_arm_apk_download_size@@ @@openwrt.openwrt_lite_apk_ddnsto_arm_apk_installed_size@@ ;;
-        openwrt/lite-apk/@@openwrt.client_version@@/ddnsto_mipsel.apk) printf '%s %s\n' @@openwrt.openwrt_lite_apk_ddnsto_mipsel_apk_download_size@@ @@openwrt.openwrt_lite_apk_ddnsto_mipsel_apk_installed_size@@ ;;
-        openwrt/lite-apk/@@openwrt.client_version@@/ddnsto_x86_64.apk) printf '%s %s\n' @@openwrt.openwrt_lite_apk_ddnsto_x86_64_apk_download_size@@ @@openwrt.openwrt_lite_apk_ddnsto_x86_64_apk_installed_size@@ ;;
         openwrt/luci-app-ddnsto.ipk) printf '%s %s\n' @@openwrt.openwrt_luci_app_ddnsto_ipk_download_size@@ @@openwrt.openwrt_luci_app_ddnsto_ipk_installed_size@@ ;;
         openwrt/luci-i18n-ddnsto-zh-cn.ipk) printf '%s %s\n' @@openwrt.openwrt_luci_i18n_ddnsto_zh_cn_ipk_download_size@@ @@openwrt.openwrt_luci_i18n_ddnsto_zh_cn_ipk_installed_size@@ ;;
         openwrt/luci-app-ddnsto.apk) printf '%s %s\n' @@openwrt.openwrt_luci_app_ddnsto_apk_download_size@@ @@openwrt.openwrt_luci_app_ddnsto_apk_installed_size@@ ;;
@@ -83,7 +75,7 @@ ddnsto_pinned_version() {
     case "${2:-openwrt}:$1" in
         linux:standard) printf '%s\n' @@linux.client_version@@ ;;
         openwrt:zig) printf '%s\n' @@openwrt.zig_client_version@@ ;;
-        openwrt:standard|openwrt:lite) printf '%s\n' @@openwrt.client_version@@ ;;
+        openwrt:standard) printf '%s\n' @@openwrt.client_version@@ ;;
         *) printf '%s\n' 'DDNSTO: unknown pinned variant' >&2; return 11 ;;
     esac
 }
@@ -100,14 +92,6 @@ ddnsto_pinned_sha() {
         openwrt/lite-apk/@@openwrt.zig_client_version@@/ddnsto_x86_64.apk) printf '%s\n' @@openwrt.zig_x86_64_apk_sha256@@ ;;
         openwrt/backup/luci-app-ddnsto.ipk) printf '%s\n' @@openwrt.legacy_luci_ipk_sha256@@ ;;
         linux-binary/ddnsto-standard-@@linux.client_version@@.tar.gz) printf '%s\n' @@linux.linux_binary_ddnsto_standard_tar_gz_sha256@@ ;;
-        openwrt/lite-apk/@@openwrt.client_version@@/ddnsto_aarch64.apk) printf '%s\n' @@openwrt.openwrt_lite_apk_ddnsto_aarch64_apk_sha256@@ ;;
-        openwrt/lite-apk/@@openwrt.client_version@@/ddnsto_arm.apk) printf '%s\n' @@openwrt.openwrt_lite_apk_ddnsto_arm_apk_sha256@@ ;;
-        openwrt/lite-apk/@@openwrt.client_version@@/ddnsto_mipsel.apk) printf '%s\n' @@openwrt.openwrt_lite_apk_ddnsto_mipsel_apk_sha256@@ ;;
-        openwrt/lite-apk/@@openwrt.client_version@@/ddnsto_x86_64.apk) printf '%s\n' @@openwrt.openwrt_lite_apk_ddnsto_x86_64_apk_sha256@@ ;;
-        openwrt/lite/@@openwrt.client_version@@/ddnsto_aarch64.ipk) printf '%s\n' @@openwrt.openwrt_lite_ddnsto_aarch64_ipk_sha256@@ ;;
-        openwrt/lite/@@openwrt.client_version@@/ddnsto_arm.ipk) printf '%s\n' @@openwrt.openwrt_lite_ddnsto_arm_ipk_sha256@@ ;;
-        openwrt/lite/@@openwrt.client_version@@/ddnsto_mipsel.ipk) printf '%s\n' @@openwrt.openwrt_lite_ddnsto_mipsel_ipk_sha256@@ ;;
-        openwrt/lite/@@openwrt.client_version@@/ddnsto_x86_64.ipk) printf '%s\n' @@openwrt.openwrt_lite_ddnsto_x86_64_ipk_sha256@@ ;;
         openwrt/luci-app-ddnsto.apk) printf '%s\n' @@openwrt.openwrt_luci_app_ddnsto_apk_sha256@@ ;;
         openwrt/luci-app-ddnsto.ipk) printf '%s\n' @@openwrt.openwrt_luci_app_ddnsto_ipk_sha256@@ ;;
         openwrt/luci-i18n-ddnsto-zh-cn.apk) printf '%s\n' @@openwrt.openwrt_luci_i18n_ddnsto_zh_cn_apk_sha256@@ ;;
