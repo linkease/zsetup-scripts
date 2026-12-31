@@ -86,7 +86,7 @@ ddnsto_openwrt() {
     for package in "$main_package" "$ui_package" "$language_package"; do
         if [ "${OW_LOWSPACE:-0}" = 1 ] && [ "$package" != "$main_package" ]; then continue; fi
         [ "${LUCI_LEGACY:-0}:$package" != "1:$language_package" ] || continue
-        case "$package" in ddnsto_*) product_path="$relative_folder/$package" ;; *) product_path="openwrt/$package" ;; esac
+        case "$package" in ddnsto_*) product_path="$relative_folder/$package" ;; *) product_path="openwrt/luci/4.2.8-r4/r1/$package" ;; esac
         if [ "${LUCI_LEGACY:-0}:$package" = "1:$ui_package" ]; then product_path=openwrt/backup/luci-app-ddnsto.ipk; fi
         digest=$(ddnsto_pinned_sha "$product_path") || return $?
         ddnsto_verified_download "$product_path" "$package_cache/$package" "$digest" || return $?
@@ -146,11 +146,11 @@ ddnsto_linux_metadata() {
         archive_name=${PROCESS_PRODUCT_PATH##*/}
         return 0
     fi
-    version_num=${DDNSTO_VERSION:-4.2.9}
+    version_num=${DDNSTO_VERSION:-4.2.10}
     case "$version_num" in ''|*[!0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._+-]*) ddnsto_error 'invalid DDNSTO_VERSION'; return 2 ;; esac
     status "[2/4] Checking DDNSTO standard $version_num ($arch)..."
     archive_name="ddnsto-standard-$version_num.tar.gz"
-    if [ "$version_num" = 4.2.9 ]; then
+    if [ "$version_num" = 4.2.10 ]; then
         digest=$(ddnsto_pinned_sha "linux-binary/$archive_name") || return $?
         return 0
     fi

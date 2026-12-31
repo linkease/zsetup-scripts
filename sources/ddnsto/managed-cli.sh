@@ -288,10 +288,10 @@ ddnsto_plan() {
     native_status=executor-unavailable client_version=unavailable
     case "$detected_platform:$arch" in
         linux:x86_64|linux:aarch64)
-            [ "${DDNSTO_VERSION:-4.2.9}" = 4.2.9 ] || { ddnsto_error 'no pinned artifact for requested version'; return 2; }
+            [ "${DDNSTO_VERSION:-4.2.10}" = 4.2.10 ] || { ddnsto_error 'no pinned artifact for requested version'; return 2; }
             [ "$VERIFY_STATUS" = 0 ] || { ddnsto_error '--verify-status is only supported on OpenWrt'; return 2; }
             native_status=requires-service-preflight
-            client_version=${DDNSTO_VERSION:-4.2.9}
+            client_version=${DDNSTO_VERSION:-4.2.10}
             if [ "$FORCE_VERSION" = lite ]; then
                 ddnsto_process_product_metadata zig || return $?
                 client_version=$PROCESS_VERSION

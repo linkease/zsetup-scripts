@@ -59,9 +59,12 @@ ddnsto_reinstall_prepare() {
         if ddnsto_ow_has_package "$rr_package"; then
             rr_record=$(apk list --installed "$rr_package" 2>/dev/null) || return 2
             case "$rr_package:$rr_record" in
-                'luci-app-ddnsto:luci-app-ddnsto-4.2.8-r2 noarch '*' [installed]'|\
+                'luci-app-ddnsto:luci-app-ddnsto-4.2.8-r4 noarch '*' [installed]'|\
                 'luci-i18n-ddnsto-zh-cn:luci-i18n-ddnsto-zh-cn-26.119.35588~d3ed445 noarch '*' [installed]') ;;
-                *) return 2 ;;
+                *)
+                    ddnsto_flow_error E_RECOVERY_PACKAGE '无法提供与已安装 LuCI 相同版本的恢复包，未卸载任何软件' '请保留现有服务；需要发布方提供对应历史恢复包后再进行低空间升级' || :
+                    return 2 ;;
+
             esac
             RR_PACKAGES="$RR_PACKAGES $rr_package"
             case "$rr_package" in luci-app-ddnsto) rr_file=luci.apk ;; *) rr_file=lang.apk ;; esac

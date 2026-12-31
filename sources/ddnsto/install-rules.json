@@ -46,7 +46,7 @@
       },
       "executors": ["systemd", "openrc"],
       "requirements": ["root-or-sudo", "initialized-service-manager"],
-      "client_versions": {"standard": "4.2.9"},
+      "client_versions": {"standard": "4.2.10"},
       "min_zsetup": "0.5.0",
       "zsetup_channel": "linux-stable",
       "native_canary_verified": false
@@ -69,7 +69,7 @@
       "actions": ["install", "update", "status", "start", "stop", "restart", "repair", "configure", "uninstall"],
       "executors": ["launchd-user"],
       "requirements": ["logged-in-user-launchd-domain"],
-      "client_versions": {"standard": "4.2.9"},
+      "client_versions": {"standard": "4.2.10"},
       "min_zsetup": "0.5.0",
       "zsetup_channel": "macos-stable",
       "native_canary_verified": false
@@ -80,7 +80,7 @@
       "actions": ["install", "update", "status", "start", "stop", "restart", "repair", "configure", "uninstall"],
       "executors": ["scheduled-task-system"],
       "requirements": ["administrator", "windows-x64", "i686-bootstrap-execution"],
-      "client_versions": {"standard": "4.2.9"},
+      "client_versions": {"standard": "4.2.10"},
       "min_zsetup": "0.5.0",
       "zsetup_channel": "windows-stable",
       "native_canary_verified": false
@@ -96,7 +96,7 @@
       "dsm_minimum_builds": {"6": 5940, "7": 41890},
       "method": "download",
       "executors": ["dsm7-package-api-fresh-install", "synopkg-existing-package", "spk-download-manual-handoff"],
-      "client_versions": {"spk": "4.2.9-7"},
+      "client_versions": {"spk": "4.2.10-7"},
       "actions": ["ensure", "download", "install"],
       "action_results": {
         "ensure": {"exit_code": 0, "local_service_started": true, "cloud_online_checked": false},
@@ -105,10 +105,10 @@
       },
       "handoff": "Manually install the verified SPK through DSM Package Center; download completion is not installation success.",
       "artifacts": {
-        "synology/4.2.9-7/ddnsto_arm-dsm6.spk": "394600fead1a8a77fc6a90f402f185cb4a5dd6dc947c0c7ddfc7dbca5ac96e1c",
-        "synology/4.2.9-7/ddnsto_arm-dsm7.spk": "95a4700e9b97392918ba191ebad1887559789aeb4f00936272aa9241aadd970d",
-        "synology/4.2.9-7/ddnsto_x86-dsm6.spk": "7499c2ca7be79ee7d28e5d820b9594c8dea65a816d8598ac19beb0e145d17714",
-        "synology/4.2.9-7/ddnsto_x86-dsm7.spk": "40522b3df3a042ef694ae4710606a6bdd78cfae30cb411fd7a1967c0c3ea85f0"
+        "synology/4.2.10-7/ddnsto_arm-dsm6.spk": "efdbb50fd94450772df10c1f34737147168d1c376022bf13947c9d5fa8b17731",
+        "synology/4.2.10-7/ddnsto_arm-dsm7.spk": "9a4a909c8dc7b275ee469a78de62f6c70115df4ba572fd5eab14071f43b7c392",
+        "synology/4.2.10-7/ddnsto_x86-dsm6.spk": "d2fd3671d9836dd962c866171bc1efc316b658cf39dc93ebc42a12da4682b0b3",
+        "synology/4.2.10-7/ddnsto_x86-dsm7.spk": "9ff355b63cafade6b26282083f29f2d53a486b77cae28176072ba4b4734644f3"
       },
       "candidate": true,
       "native_canary_verified": false

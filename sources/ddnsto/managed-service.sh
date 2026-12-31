@@ -118,7 +118,7 @@ ddnsto_service_health() {
     if [ "${DDNSTO_ENSURE_ACTIVE:-0}" = 1 ]; then
         ddnsto_ensure_linux_running || return 13
     fi
-    case "${version_num:-}" in 4.2.8|4.2.9) ;; *) return 0 ;; esac
+    case "${version_num:-}" in 4.2.8|4.2.9|4.2.10) ;; *) return 0 ;; esac
     managed_health_attempt=0
     while [ "$managed_health_attempt" -lt 5 ]; do
         if ddnsto_managed_health_probe; then return 0; fi

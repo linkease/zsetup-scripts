@@ -50,8 +50,8 @@ ddnsto_asus_channel() (
     printf '%s\n' "$channel"
 )
 
-# Reviewed CDN bytes on 2026-12-09. These URLs are mutable, so a changed
-# package must fail verification until a new installer reviews its pin.
+# Modern packages use reviewed immutable version/revision paths.
+# Legacy armsoft keeps its separately reviewed source and version.
 # Output: URL, plugin version, .valid marker, byte size, SHA-256.
 ddnsto_asus_version() {
     case "$1" in
@@ -72,5 +72,9 @@ ddnsto_asus_package() (
         *) return 2 ;;
     esac
     version=$(ddnsto_asus_version "$1") || return 2
-    printf '%s\n' "https://asusgo.koolcenter.com/$1/ddnsto/ddnsto.tar.gz" "$version" "$marker" "$size" "$sha"
+    case "$1" in
+        armsoft) url="https://asusgo.koolcenter.com/armsoft/ddnsto/ddnsto.tar.gz" ;;
+        *) url="https://fw.koolcenter.com/binary/ddnsto/merlin/$1/$version/r1/ddnsto.tar.gz" ;;
+    esac
+    printf '%s\n' "$url" "$version" "$marker" "$size" "$sha"
 )

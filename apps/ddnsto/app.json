@@ -2,18 +2,88 @@
   "schema_version": 2,
   "id": "ddnsto",
   "name": "DDNSTO",
-  "version": "0.4.12",
+  "version": "0.4.14",
   "min_zsetup": "0.5.0",
   "entrypoints": {
     "posix": "install.sh",
     "windows": "install.ps1"
   },
   "targets": [
-    {"os": ["openwrt"], "package_manager": ["opkg", "apk"], "arch": ["x86_64", "aarch64", "armv7", "mipsel"]},
-    {"os": ["ubuntu", "debian"], "package_manager": ["*"], "arch": ["x86_64", "aarch64"]},
-    {"os": ["centos", "rhel"], "package_manager": ["*"], "arch": ["x86_64", "aarch64"]},
-    {"os": ["linux"], "package_manager": ["*"], "arch": ["x86_64", "aarch64"]},
-    {"os": ["macos"], "package_manager": ["*"], "arch": ["x86_64", "aarch64"]},
-    {"os": ["windows"], "package_manager": ["*"], "arch": ["x86_64"]}
+    {
+      "os": [
+        "openwrt"
+      ],
+      "package_manager": [
+        "opkg",
+        "apk"
+      ],
+      "arch": [
+        "x86_64",
+        "aarch64",
+        "armv7",
+        "mipsel"
+      ]
+    },
+    {
+      "os": [
+        "ubuntu",
+        "debian"
+      ],
+      "package_manager": [
+        "*"
+      ],
+      "arch": [
+        "x86_64",
+        "aarch64"
+      ]
+    },
+    {
+      "os": [
+        "centos",
+        "rhel"
+      ],
+      "package_manager": [
+        "*"
+      ],
+      "arch": [
+        "x86_64",
+        "aarch64"
+      ]
+    },
+    {
+      "os": [
+        "linux"
+      ],
+      "package_manager": [
+        "*"
+      ],
+      "arch": [
+        "x86_64",
+        "aarch64"
+      ]
+    },
+    {
+      "os": [
+        "macos"
+      ],
+      "package_manager": [
+        "*"
+      ],
+      "arch": [
+        "x86_64",
+        "aarch64"
+      ]
+    },
+    {
+      "os": [
+        "windows"
+      ],
+      "package_manager": [
+        "*"
+      ],
+      "arch": [
+        "x86_64"
+      ]
+    }
   ]
 }

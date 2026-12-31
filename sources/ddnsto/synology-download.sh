@@ -44,13 +44,13 @@ ddnsto_synology_select() {
         *) synology_error 'Synology SPK supports only x86_64 and armv7'; return 2 ;;
     esac
     case "$family:$major" in
-        arm:6) digest=394600fead1a8a77fc6a90f402f185cb4a5dd6dc947c0c7ddfc7dbca5ac96e1c ;;
-        arm:7) digest=95a4700e9b97392918ba191ebad1887559789aeb4f00936272aa9241aadd970d ;;
-        x86:6) digest=7499c2ca7be79ee7d28e5d820b9594c8dea65a816d8598ac19beb0e145d17714 ;;
-        x86:7) digest=40522b3df3a042ef694ae4710606a6bdd78cfae30cb411fd7a1967c0c3ea85f0 ;;
+        arm:6) digest=efdbb50fd94450772df10c1f34737147168d1c376022bf13947c9d5fa8b17731 ;;
+        arm:7) digest=9a4a909c8dc7b275ee469a78de62f6c70115df4ba572fd5eab14071f43b7c392 ;;
+        x86:6) digest=d2fd3671d9836dd962c866171bc1efc316b658cf39dc93ebc42a12da4682b0b3 ;;
+        x86:7) digest=9ff355b63cafade6b26282083f29f2d53a486b77cae28176072ba4b4734644f3 ;;
     esac
     filename="ddnsto_${family}-dsm${major}.spk"
-    relative="synology/4.2.9-7/$filename"
+    relative="synology/4.2.10-7/$filename"
 }
 
 # Source-only Synology SPK download/manual-handoff helper.
@@ -75,7 +75,7 @@ ddnsto_synology_download() (
 
     ddnsto_synology_select || exit $?
     handoff() {
-        printf '%s\n' 'platform=synology' 'package_version=4.2.9-7' \
+        printf '%s\n' 'platform=synology' 'package_version=4.2.10-7' \
             "dsm_major=$major" "dsm_build=$build" "arch=$arch" \
             'installation_performed=false' 'installation_status=manual-required' \
             'Open DSM Package Center > Manual Install and import the downloaded SPK.' \

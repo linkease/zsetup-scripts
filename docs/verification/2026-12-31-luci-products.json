@@ -1,0 +1,36 @@
+{
+  "files": [
+    {
+      "path": "luci-app-ddnsto.ipk",
+      "source_path": "openwrt/luci-app-ddnsto.ipk",
+      "download": 93124,
+      "installed_budget": "393216",
+      "sha256": "514862971d3db40be5c0561c608cd30a629e5bf4ca136989ada59f381368c727",
+      "version": "Version: 4.2.8-r4"
+    },
+    {
+      "path": "luci-app-ddnsto.apk",
+      "source_path": "openwrt/luci-app-ddnsto.apk",
+      "download": 92649,
+      "installed_budget": "405504",
+      "sha256": "9abdb6f89b745019ba971768b48754996c253d6d66068e5feb458f97c75cc180",
+      "version": "version: 4.2.8-r4"
+    },
+    {
+      "path": "luci-i18n-ddnsto-zh-cn.ipk",
+      "source_path": "openwrt/luci-i18n-ddnsto-zh-cn.ipk",
+      "download": 1484,
+      "installed_budget": "40960",
+      "sha256": "1d2ae00afce28d0299bd927302e6db01fc6bc722840be07b0097d1704c449572",
+      "version": "Version: git-26.119.35588-d3ed445"
+    },
+    {
+      "path": "luci-i18n-ddnsto-zh-cn.apk",
+      "source_path": "openwrt/luci-i18n-ddnsto-zh-cn.apk",
+      "download": 1294,
+      "installed_budget": "53248",
+      "sha256": "39ef34c34e20e21a7ae1b92f87f706e6cc2c4c7ac0bd6bfa9435820be5319903",
+      "version": "version: 26.119.35588~d3ed445"
+    }
+  ]
+}

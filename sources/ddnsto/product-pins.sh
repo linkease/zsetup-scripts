@@ -11,9 +11,9 @@ ddnsto_process_product_metadata() {
             PROCESS_VERSION=$(ddnsto_pinned_version standard linux) || return 11
             PROCESS_PRODUCT_PATH="linux-binary/ddnsto-standard-$PROCESS_VERSION.tar.gz"
             PROCESS_DIGEST=$(ddnsto_pinned_sha "$PROCESS_PRODUCT_PATH") || return 11
-            PROCESS_DOWNLOAD_BYTES=16589123
+            PROCESS_DOWNLOAD_BYTES=16825320
             case "$arch" in
-                x86_64) PROCESS_EXPANDED_BYTES=4373324 ;;
+                x86_64) PROCESS_EXPANDED_BYTES=4565772 ;;
                 aarch64) PROCESS_EXPANDED_BYTES=11141304 ;;
             esac ;;
         zig:x86_64|zig:aarch64)
@@ -52,18 +52,18 @@ ddnsto_pinned_package_sizes() {
         openwrt/standard-apk/4.2.9/ddnsto_arm.apk) printf '%s %s\n' 3917327 4063232 ;;
         openwrt/standard-apk/4.2.9/ddnsto_mipsel.apk) printf '%s %s\n' 3919278 4075520 ;;
         openwrt/standard-apk/4.2.9/ddnsto_x86_64.apk) printf '%s %s\n' 4301149 4440064 ;;
-        openwrt/luci-app-ddnsto.ipk) printf '%s %s\n' 75675 327680 ;;
-        openwrt/luci-i18n-ddnsto-zh-cn.ipk) printf '%s %s\n' 1484 40960 ;;
-        openwrt/luci-app-ddnsto.apk) printf '%s %s\n' 75277 327680 ;;
-        openwrt/luci-i18n-ddnsto-zh-cn.apk) printf '%s %s\n' 1294 40960 ;;
+        openwrt/luci/4.2.8-r4/r1/luci-app-ddnsto.ipk) printf '%s %s\n' 93124 393216 ;;
+        openwrt/luci/4.2.8-r4/r1/luci-i18n-ddnsto-zh-cn.ipk) printf '%s %s\n' 1484 40960 ;;
+        openwrt/luci/4.2.8-r4/r1/luci-app-ddnsto.apk) printf '%s %s\n' 92649 405504 ;;
+        openwrt/luci/4.2.8-r4/r1/luci-i18n-ddnsto-zh-cn.apk) printf '%s %s\n' 1294 53248 ;;
         *) return 11 ;;
     esac
 }
 ddnsto_recommended_version() {
     case "$1" in
-        linux) printf '%s\n' 4.2.9 ;;
+        linux) printf '%s\n' 4.2.10 ;;
         openwrt) printf '%s\n' 4.2.9 ;;
-        synology) printf '%s\n' 4.2.9 ;;
+        synology) printf '%s\n' 4.2.10 ;;
         asus)
             [ -n "${ASUS_CHANNEL:-}" ] || ddnsto_asus_facts || return $?
             ddnsto_asus_version "$ASUS_CHANNEL" ;;
@@ -73,7 +73,7 @@ ddnsto_recommended_version() {
 
 ddnsto_pinned_version() {
     case "${2:-openwrt}:$1" in
-        linux:standard) printf '%s\n' 4.2.9 ;;
+        linux:standard) printf '%s\n' 4.2.10 ;;
         openwrt:zig) printf '%s\n' 4.2.9 ;;
         openwrt:standard) printf '%s\n' 4.2.9 ;;
         *) printf '%s\n' 'DDNSTO: unknown pinned variant' >&2; return 11 ;;
@@ -91,11 +91,11 @@ ddnsto_pinned_sha() {
         openwrt/lite/4.2.9/ddnsto_x86_64.ipk) printf '%s\n' b5743f9071200befea2b96f19a6ca68f2ad61866fdf65a3f7159cf18c1d2e6aa ;;
         openwrt/lite-apk/4.2.9/ddnsto_x86_64.apk) printf '%s\n' 3d566fa41bed8e96373b0c9dcddaaf2ae5e497713c4214a1d362820b837d21f8 ;;
         openwrt/backup/luci-app-ddnsto.ipk) printf '%s\n' 2fb3a2a437ca5df57afada872158d38e82efac55e75c10d8c83872b430469375 ;;
-        linux-binary/ddnsto-standard-4.2.9.tar.gz) printf '%s\n' fccde60849f3eb78d51dce2716ae3d886088a057bee5abef9176fd59fc159a95 ;;
-        openwrt/luci-app-ddnsto.apk) printf '%s\n' 102c719da95edb67eaa7a49755c38fb9b27aad787c5b97082955643c5d6104db ;;
-        openwrt/luci-app-ddnsto.ipk) printf '%s\n' 9cb763583fbd51f08fd170b503ce19f1154d2e3ba9771661532be193536c8a14 ;;
-        openwrt/luci-i18n-ddnsto-zh-cn.apk) printf '%s\n' 39ef34c34e20e21a7ae1b92f87f706e6cc2c4c7ac0bd6bfa9435820be5319903 ;;
-        openwrt/luci-i18n-ddnsto-zh-cn.ipk) printf '%s\n' 1d2ae00afce28d0299bd927302e6db01fc6bc722840be07b0097d1704c449572 ;;
+        linux-binary/ddnsto-standard-4.2.10.tar.gz) printf '%s\n' 38f81aabf90b11fc3878825e9ac3dcca3df92e622e882f6786363bc20d8a5bb2 ;;
+        openwrt/luci/4.2.8-r4/r1/luci-app-ddnsto.apk) printf '%s\n' 9abdb6f89b745019ba971768b48754996c253d6d66068e5feb458f97c75cc180 ;;
+        openwrt/luci/4.2.8-r4/r1/luci-app-ddnsto.ipk) printf '%s\n' 514862971d3db40be5c0561c608cd30a629e5bf4ca136989ada59f381368c727 ;;
+        openwrt/luci/4.2.8-r4/r1/luci-i18n-ddnsto-zh-cn.apk) printf '%s\n' 39ef34c34e20e21a7ae1b92f87f706e6cc2c4c7ac0bd6bfa9435820be5319903 ;;
+        openwrt/luci/4.2.8-r4/r1/luci-i18n-ddnsto-zh-cn.ipk) printf '%s\n' 1d2ae00afce28d0299bd927302e6db01fc6bc722840be07b0097d1704c449572 ;;
         openwrt/standard-apk/4.2.9/ddnsto_aarch64.apk) printf '%s\n' 86991a9dfda9feed5f0b948e5bb839149b4f93adc50a7c0fcfea6a6bd8af2be9 ;;
         openwrt/standard-apk/4.2.9/ddnsto_arm.apk) printf '%s\n' 7becf445761399f3b91b9c83a78cdd39d1f66e41347b74406048ac203d3a0f12 ;;
         openwrt/standard-apk/4.2.9/ddnsto_mipsel.apk) printf '%s\n' 3023db820e935764b2ba5a3c02679228861fa6147834dc01fce60a141a722969 ;;
@@ -112,8 +112,8 @@ ddnsto_pinned_sha() {
 # assignment markers. This is capability evidence, not a version-string bypass.
 ddnsto_linux_assignment_sha() {
     case "${arch:-}" in
-        x86_64) printf '%s\n' f37bbf799eb5bb07278468ee95cb0afa7a45cf579d7c8dbbd236a804e36c3cf2 ;;
-        aarch64) printf '%s\n' 5ef11827a5837c3141dee288cfcc32c2456210558ba76f5c8b5a849e91fe4df0 ;;
+        x86_64) printf '%s\n' 9de5de5a883193944e57e557a1bd1933edbfc706645c7c572f1ca5129412c466 ;;
+        aarch64) printf '%s\n' 5de98826eee7a3345a4eecf132abdb0ea9fff8fe482056e84630db3de6a1c077 ;;
         *) return 11 ;;
     esac
 }

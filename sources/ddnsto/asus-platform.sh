@@ -50,27 +50,31 @@ ddnsto_asus_channel() (
     printf '%s\n' "$channel"
 )
 
-# Reviewed CDN bytes on 2026-12-09. These URLs are mutable, so a changed
-# package must fail verification until a new installer reviews its pin.
+# Modern packages use reviewed immutable version/revision paths.
+# Legacy armsoft keeps its separately reviewed source and version.
 # Output: URL, plugin version, .valid marker, byte size, SHA-256.
 ddnsto_asus_version() {
     case "$1" in
         armsoft) printf '%s\n' 4.2.8 ;;
-        rogsoft|mtksoft|ipq32soft|ipq64soft|qcasoft) printf '%s\n' 4.2.9 ;;
+        rogsoft|mtksoft|ipq32soft|ipq64soft|qcasoft) printf '%s\n' 4.2.10 ;;
         *) return 2 ;;
     esac
 }
 
 ddnsto_asus_package() (
     case "$1" in
-        rogsoft) marker=hnd size=8220440 sha=15de1f64831d0344ea0892263fd06538119d60cbcde6caa95c900e3abf410a60 ;;
+        rogsoft) marker=hnd size=1824170 sha=b60bd94c7d485d5fa1070ac272db73e9fa2a2550df799ed5852e08878de5b7d5 ;;
         armsoft) marker=arm384 size=3430887 sha=8e0ff71269b8ba8674427896310d99309d97eae92b007d97cb968eb1d880664d ;;
-        mtksoft) marker=mtk size=8220447 sha=68ae50a4edfdbb27a75def66b59f98117e31b50999341e7b94c2c3df2ed1f21c ;;
-        ipq32soft) marker=ipq32 size=8220443 sha=505f6ffe1bbac0c6dea80b1bea6b4acee0bb2a23d64dbc621924824d1d42e458 ;;
-        ipq64soft) marker=ipq64 size=8220443 sha=23a281c9e84a393d3c2480f8fe471ab9e5febaeff68a2cf2098be4d770e5c478 ;;
-        qcasoft) marker=qca size=8220447 sha=58fe6304b891de40ce684230db90ff8eff0238ea0d518f250306166d8653d418 ;;
+        mtksoft) marker=mtk size=1824170 sha=ae0ab8ad674828362f72aebf099f3c1260fb3511fc9237de2554c9f558e1539d ;;
+        ipq32soft) marker=ipq32 size=1824170 sha=53e51c07113524bb7150937c52a0a1da99e67d3094ef87cc5b5f1e5abc2a2f66 ;;
+        ipq64soft) marker=ipq64 size=1824169 sha=75e7927a35b56584b0804c0778151d15eb749f69880cc816f2f4e822b66146b2 ;;
+        qcasoft) marker=qca size=1824169 sha=c5f00714859c50de1c46acf625dfa5614a81407077ad993d035def5535d7b6cb ;;
         *) return 2 ;;
     esac
     version=$(ddnsto_asus_version "$1") || return 2
-    printf '%s\n' "https://asusgo.koolcenter.com/$1/ddnsto/ddnsto.tar.gz" "$version" "$marker" "$size" "$sha"
+    case "$1" in
+        armsoft) url="https://asusgo.koolcenter.com/armsoft/ddnsto/ddnsto.tar.gz" ;;
+        *) url="https://fw.koolcenter.com/binary/ddnsto/merlin/$1/$version/r1/ddnsto.tar.gz" ;;
+    esac
+    printf '%s\n' "$url" "$version" "$marker" "$size" "$sha"
 )

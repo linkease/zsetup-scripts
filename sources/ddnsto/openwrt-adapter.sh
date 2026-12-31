@@ -111,8 +111,8 @@ ddnsto_openwrt_repair_root() (
 
 ddnsto_luci_select() {
     LUCI_LEGACY=0
-    LUCI_APP_PATH="openwrt/luci-app-ddnsto.$pkg_ext"
-    LUCI_LANGUAGE_PATH="openwrt/luci-i18n-ddnsto-zh-cn.$pkg_ext"
+    LUCI_APP_PATH="openwrt/luci/4.2.8-r4/r1/luci-app-ddnsto.$pkg_ext"
+    LUCI_LANGUAGE_PATH="openwrt/luci/4.2.8-r4/r1/luci-i18n-ddnsto-zh-cn.$pkg_ext"
     if [ "$package_manager" = opkg ] && [ -s /usr/lib/lua/luci/cbi.lua ]; then
         ow_packages=$(ddnsto_ow_packages) || return 2
         if ! ddnsto_ow_has_package luci-lua-runtime; then

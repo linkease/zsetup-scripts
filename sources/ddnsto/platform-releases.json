@@ -2,18 +2,18 @@
   "schema_version": 1,
   "platforms": {
     "linux": {
-      "client_version": "4.2.9",
+      "client_version": "4.2.10",
       "zig_client_version": "4.2.1",
-      "standard_download_size": "16589123",
-      "standard_x86_64_installed_size": "4373324",
+      "standard_download_size": "16825320",
+      "standard_x86_64_installed_size": "4565772",
       "standard_aarch64_installed_size": "11141304",
       "zig_x86_64_download_size": "752664",
       "zig_x86_64_sha256": "76e21cb89b623ae57ac928380d2fce3c51b502c04a4b58f36bb59ab5cdd3ca5d",
       "zig_aarch64_download_size": "1483696",
       "zig_aarch64_sha256": "032e14eae082515f355b2199518b68f506fe7579eb22e58238f48a0bc6fab520",
-      "linux_binary_ddnsto_standard_tar_gz_sha256": "fccde60849f3eb78d51dce2716ae3d886088a057bee5abef9176fd59fc159a95",
-      "standard_x86_64_sha256": "f37bbf799eb5bb07278468ee95cb0afa7a45cf579d7c8dbbd236a804e36c3cf2",
-      "standard_aarch64_sha256": "5ef11827a5837c3141dee288cfcc32c2456210558ba76f5c8b5a849e91fe4df0"
+      "linux_binary_ddnsto_standard_tar_gz_sha256": "38f81aabf90b11fc3878825e9ac3dcca3df92e622e882f6786363bc20d8a5bb2",
+      "standard_x86_64_sha256": "9de5de5a883193944e57e557a1bd1933edbfc706645c7c572f1ca5129412c466",
+      "standard_aarch64_sha256": "5de98826eee7a3345a4eecf132abdb0ea9fff8fe482056e84630db3de6a1c077"
     },
     "openwrt": {
       "client_version": "4.2.9",
@@ -36,16 +36,16 @@
       "openwrt_standard_apk_ddnsto_mipsel_apk_installed_size": "4075520",
       "openwrt_standard_apk_ddnsto_x86_64_apk_download_size": "4301149",
       "openwrt_standard_apk_ddnsto_x86_64_apk_installed_size": "4440064",
-      "openwrt_luci_app_ddnsto_ipk_download_size": "75675",
-      "openwrt_luci_app_ddnsto_ipk_installed_size": "327680",
+      "openwrt_luci_app_ddnsto_ipk_download_size": "93124",
+      "openwrt_luci_app_ddnsto_ipk_installed_size": "393216",
       "openwrt_luci_i18n_ddnsto_zh_cn_ipk_download_size": "1484",
       "openwrt_luci_i18n_ddnsto_zh_cn_ipk_installed_size": "40960",
-      "openwrt_luci_app_ddnsto_apk_download_size": "75277",
-      "openwrt_luci_app_ddnsto_apk_installed_size": "327680",
+      "openwrt_luci_app_ddnsto_apk_download_size": "92649",
+      "openwrt_luci_app_ddnsto_apk_installed_size": "405504",
       "openwrt_luci_i18n_ddnsto_zh_cn_apk_download_size": "1294",
-      "openwrt_luci_i18n_ddnsto_zh_cn_apk_installed_size": "40960",
-      "openwrt_luci_app_ddnsto_apk_sha256": "102c719da95edb67eaa7a49755c38fb9b27aad787c5b97082955643c5d6104db",
-      "openwrt_luci_app_ddnsto_ipk_sha256": "9cb763583fbd51f08fd170b503ce19f1154d2e3ba9771661532be193536c8a14",
+      "openwrt_luci_i18n_ddnsto_zh_cn_apk_installed_size": "53248",
+      "openwrt_luci_app_ddnsto_apk_sha256": "9abdb6f89b745019ba971768b48754996c253d6d66068e5feb458f97c75cc180",
+      "openwrt_luci_app_ddnsto_ipk_sha256": "514862971d3db40be5c0561c608cd30a629e5bf4ca136989ada59f381368c727",
       "openwrt_luci_i18n_ddnsto_zh_cn_apk_sha256": "39ef34c34e20e21a7ae1b92f87f706e6cc2c4c7ac0bd6bfa9435820be5319903",
       "openwrt_luci_i18n_ddnsto_zh_cn_ipk_sha256": "1d2ae00afce28d0299bd927302e6db01fc6bc722840be07b0097d1704c449572",
       "openwrt_standard_apk_ddnsto_aarch64_apk_sha256": "86991a9dfda9feed5f0b948e5bb839149b4f93adc50a7c0fcfea6a6bd8af2be9",
@@ -92,39 +92,39 @@
       "zig_recovery_aarch64_apk_sha256": "fa8715e298357b1f194fd303b7bc53fe97fc2d62847099c8942fb1d833c44bba"
     },
     "macos": {
-      "client_version": "4.2.9",
+      "client_version": "4.2.10",
       "legacy_client_version": "4.2.1",
       "legacy_arm64_sha256": "42b1daf64fcbec4b99623d0585ed80b7184d9f7b25772b5929957ba9de37afa6",
       "legacy_amd64_sha256": "6bc92030748aed5ec639eddf543c5b68c9a8efdca83147e10db4e30a9f4edb51",
-      "archive_sha256": "cecd3c528d09e340486c1974908b1bd436063d1ef96817f02110d0d92bf1c6ed"
+      "archive_sha256": "c0959f91dc62ca7d4ab231ef7891b709ca8b7576701f965c3bf417d6998897ee"
     },
     "windows": {
-      "client_version": "4.2.9",
-      "archive_sha256": "2964086a5496be2de0dd8249d2e404bf73918cc238b09bb288c3734a9dd698eb",
-      "binary_sha256": "e5f60a12a1e634449614b997373469c150e2d6f4c503b20d578b62e458a9400f"
+      "client_version": "4.2.10",
+      "archive_sha256": "18878c44c3e0b4085e4d6602861b0301aa37b1c8b3a2a30a2d21c26750e90010",
+      "binary_sha256": "3af599a8e5eb6a84b488947cc30aaa395b20270bacd0d3a84fe4d1dd7d3deaef"
     },
     "synology": {
-      "client_version": "4.2.9",
-      "package_version": "4.2.9-7",
-      "arm_6_sha256": "394600fead1a8a77fc6a90f402f185cb4a5dd6dc947c0c7ddfc7dbca5ac96e1c",
-      "arm_7_sha256": "95a4700e9b97392918ba191ebad1887559789aeb4f00936272aa9241aadd970d",
-      "x86_6_sha256": "7499c2ca7be79ee7d28e5d820b9594c8dea65a816d8598ac19beb0e145d17714",
-      "x86_7_sha256": "40522b3df3a042ef694ae4710606a6bdd78cfae30cb411fd7a1967c0c3ea85f0"
+      "client_version": "4.2.10",
+      "package_version": "4.2.10-7",
+      "arm_6_sha256": "efdbb50fd94450772df10c1f34737147168d1c376022bf13947c9d5fa8b17731",
+      "arm_7_sha256": "9a4a909c8dc7b275ee469a78de62f6c70115df4ba572fd5eab14071f43b7c392",
+      "x86_6_sha256": "d2fd3671d9836dd962c866171bc1efc316b658cf39dc93ebc42a12da4682b0b3",
+      "x86_7_sha256": "9ff355b63cafade6b26282083f29f2d53a486b77cae28176072ba4b4734644f3"
     },
     "asus": {
-      "client_version": "4.2.9",
-      "rogsoft_sha256": "15de1f64831d0344ea0892263fd06538119d60cbcde6caa95c900e3abf410a60",
+      "client_version": "4.2.10",
+      "rogsoft_sha256": "b60bd94c7d485d5fa1070ac272db73e9fa2a2550df799ed5852e08878de5b7d5",
       "armsoft_sha256": "8e0ff71269b8ba8674427896310d99309d97eae92b007d97cb968eb1d880664d",
-      "mtksoft_sha256": "68ae50a4edfdbb27a75def66b59f98117e31b50999341e7b94c2c3df2ed1f21c",
-      "ipq32soft_sha256": "505f6ffe1bbac0c6dea80b1bea6b4acee0bb2a23d64dbc621924824d1d42e458",
-      "ipq64soft_sha256": "23a281c9e84a393d3c2480f8fe471ab9e5febaeff68a2cf2098be4d770e5c478",
-      "qcasoft_sha256": "58fe6304b891de40ce684230db90ff8eff0238ea0d518f250306166d8653d418",
-      "rogsoft_size": "8220440",
+      "mtksoft_sha256": "ae0ab8ad674828362f72aebf099f3c1260fb3511fc9237de2554c9f558e1539d",
+      "ipq32soft_sha256": "53e51c07113524bb7150937c52a0a1da99e67d3094ef87cc5b5f1e5abc2a2f66",
+      "ipq64soft_sha256": "75e7927a35b56584b0804c0778151d15eb749f69880cc816f2f4e822b66146b2",
+      "qcasoft_sha256": "c5f00714859c50de1c46acf625dfa5614a81407077ad993d035def5535d7b6cb",
+      "rogsoft_size": "1824170",
       "armsoft_size": "3430887",
-      "mtksoft_size": "8220447",
-      "ipq32soft_size": "8220443",
-      "ipq64soft_size": "8220443",
-      "qcasoft_size": "8220447",
+      "mtksoft_size": "1824170",
+      "ipq32soft_size": "1824170",
+      "ipq64soft_size": "1824169",
+      "qcasoft_size": "1824169",
       "armsoft_client_version": "4.2.8"
     }
   }
