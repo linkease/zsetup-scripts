@@ -65,7 +65,7 @@ ddnsto_asus_ensure_locked
         self.assertNotIn("another-token", result.stderr)
 
     def test_newer_version_is_not_overwritten(self):
-        result, events, _ = self.invoke(version="4.2.10")
+        result, events, _ = self.invoke(version="4.2.11")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("E_VERSION", result.stderr)
         self.assertEqual(events, [])
@@ -108,7 +108,7 @@ ddnsto_asus_ensure_locked
         self.assertEqual(after['ddnsto_token'], 'same-token')
 
     def test_verified_running_managed_install_is_not_reinstalled(self):
-        result, events, after = self.invoke(failure='reuse')
+        result, events, after = self.invoke(version='4.2.10', failure='reuse')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(events, [])
         self.assertEqual(after['ddnsto_token'], 'same-token')

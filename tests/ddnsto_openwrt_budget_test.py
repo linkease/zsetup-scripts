@@ -129,8 +129,8 @@ if ddnsto_openwrt_existing_zig; then exit 99; fi
         self.assertEqual(result.returncode, 0, result.stderr)
         variant, download, expanded, budget = result.stdout.split()
         self.assertEqual(variant, 'standard')
-        self.assertEqual(int(download), 4435495 + 75277 + 1294)
-        self.assertEqual(int(expanded), 11210752 + 327680 + 40960)
+        self.assertEqual(int(download), 4435495 + 92649 + 1294)
+        self.assertEqual(int(expanded), 11210752 + 405504 + 53248)
         subtotal = int(download) * 2 + int(expanded) + 4194304
         self.assertEqual(int(budget), subtotal + (subtotal + 9) // 10 + 8388608)
         self.assertLess(int(budget), 40 * 1048576)

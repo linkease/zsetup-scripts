@@ -48,7 +48,7 @@ ddnsto_register
     def test_plan_without_runtime(self):
         result = shell('ddnsto_parse_args --plan; ddnsto_plan')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('client_version=4.2.9', result.stdout)
+        self.assertIn('client_version=4.2.10', result.stdout)
         self.assertIn('installation_performed=false', result.stdout)
 
     def test_platform_constraint(self):
@@ -165,7 +165,7 @@ ddnsto_linux_metadata
 printf '%s:%s' "$version_num" "$digest"
 ''')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue(result.stdout.startswith('4.2.9:fccde608'), result.stdout)
+        self.assertTrue(result.stdout.startswith('4.2.10:38f81aab'), result.stdout)
 
     def test_registration_update_real_unit_preserves_other_lines_and_config(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -200,7 +200,7 @@ ddnsto_install --action update
             self.assertNotIn('MUTATION', result.stdout)
 
     def test_reviewed_versions_require_local_health(self):
-        for version in ('4.2.8', '4.2.9'):
+        for version in ('4.2.8', '4.2.9', '4.2.10'):
             with self.subTest(version=version):
                 result = shell('version_num=' + version + '; '
                     'ddnsto_managed_health_probe() { echo probe; return 13; }; '

@@ -82,12 +82,12 @@ class AsusPlatformTest(unittest.TestCase):
 
     def test_exact_reviewed_package_pins(self):
         expected = {
-            "rogsoft": ("hnd", 8220440, "15de1f64831d0344ea0892263fd06538119d60cbcde6caa95c900e3abf410a60"),
+            "rogsoft": ("hnd", 1824170, "b60bd94c7d485d5fa1070ac272db73e9fa2a2550df799ed5852e08878de5b7d5"),
             "armsoft": ("arm384", 3430887, "8e0ff71269b8ba8674427896310d99309d97eae92b007d97cb968eb1d880664d"),
-            "mtksoft": ("mtk", 8220447, "68ae50a4edfdbb27a75def66b59f98117e31b50999341e7b94c2c3df2ed1f21c"),
-            "ipq32soft": ("ipq32", 8220443, "505f6ffe1bbac0c6dea80b1bea6b4acee0bb2a23d64dbc621924824d1d42e458"),
-            "ipq64soft": ("ipq64", 8220443, "23a281c9e84a393d3c2480f8fe471ab9e5febaeff68a2cf2098be4d770e5c478"),
-            "qcasoft": ("qca", 8220447, "58fe6304b891de40ce684230db90ff8eff0238ea0d518f250306166d8653d418"),
+            "mtksoft": ("mtk", 1824170, "ae0ab8ad674828362f72aebf099f3c1260fb3511fc9237de2554c9f558e1539d"),
+            "ipq32soft": ("ipq32", 1824170, "53e51c07113524bb7150937c52a0a1da99e67d3094ef87cc5b5f1e5abc2a2f66"),
+            "ipq64soft": ("ipq64", 1824169, "75e7927a35b56584b0804c0778151d15eb749f69880cc816f2f4e822b66146b2"),
+            "qcasoft": ("qca", 1824169, "c5f00714859c50de1c46acf625dfa5614a81407077ad993d035def5535d7b6cb"),
         }
         for channel, (marker, size, sha) in expected.items():
             result = subprocess.run(
@@ -95,8 +95,8 @@ class AsusPlatformTest(unittest.TestCase):
                  "test", str(MODULE), channel], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.split(), [
-                f"https://asusgo.koolcenter.com/{channel}/ddnsto/ddnsto.tar.gz",
-                ("4.2.8" if channel == "armsoft" else "4.2.9"), marker, str(size), sha])
+                (f"https://asusgo.koolcenter.com/{channel}/ddnsto/ddnsto.tar.gz" if channel == "armsoft" else f"https://fw.koolcenter.com/binary/ddnsto/merlin/{channel}/4.2.10/r1/ddnsto.tar.gz"),
+                ("4.2.8" if channel == "armsoft" else "4.2.10"), marker, str(size), sha])
 
     def test_unknown_channel_cannot_form_download_url(self):
         result = subprocess.run(
@@ -110,7 +110,7 @@ class AsusPlatformTest(unittest.TestCase):
             result = subprocess.run(['sh', '-eu', '-c', '. "$1"; ddnsto_asus_version "$2"',
                 'test', str(MODULE), channel], text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(result.stdout.strip(), '4.2.8' if channel == 'armsoft' else '4.2.9')
+            self.assertEqual(result.stdout.strip(), '4.2.8' if channel == 'armsoft' else '4.2.10')
 
     def test_recommendation_resolves_unknown_channel_before_version_gate(self):
         r = subprocess.run(['sh', '-eu', '-c', '''

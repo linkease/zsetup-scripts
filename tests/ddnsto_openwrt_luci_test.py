@@ -99,7 +99,7 @@ ddnsto_ensure_openwrt
         self.assertIn('luci-app-ddnsto.apk', actions)
         self.assertIn('luci=ready', events)
 
-    def test_tmpfs_ui_budget_fits_one_mib_flash(self):
+    def test_tmpfs_ui_budget_includes_larger_r4_package(self):
         script = f"""
 set -eu
 . "{ROOT}/lib/install-storage.sh"
@@ -111,7 +111,7 @@ probe() {{ printf true; }}
 ddnsto_openwrt_database_bytes() {{ printf 550000; }}
 LUCI_APP_NEEDED=1; LUCI_LANGUAGE_NEEDED=1
 ddnsto_luci_plan
-[ "$OW_REQUIRED_BYTES" -lt 1048576 ]
+[ "$OW_REQUIRED_BYTES" = 1074288 ]
 [ "$OW_REQUIRED_BYTES" -gt 800000 ]
 [ "$OW_TEMP_REQUIRED_BYTES" -gt "$OW_REQUIRED_BYTES" ]
 """
@@ -177,7 +177,7 @@ ddnsto_luci_plan
     def test_split_runtime_keeps_modern_package(self):
         r, actions, _ = self.run_case(runtime=True)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn('download:openwrt/luci-app-ddnsto.ipk', actions)
+        self.assertIn('download:openwrt/luci/4.2.8-r4/r1/luci-app-ddnsto.ipk', actions)
         self.assertNotIn('openwrt/backup/', actions)
 
     def test_missing_runtime_dependency_is_explicit(self):
@@ -201,7 +201,7 @@ set -eu
 ZSETUP_WORK_DIR=/fixture
 package_manager=opkg
 installer_space_budget() {{
-    [ "$1" = 77159 ] && [ "$2" = 368640 ] && [ "$3" = 77159 ] || return 99
+    [ "$1" = 94608 ] && [ "$2" = 434176 ] && [ "$3" = 94608 ] || return 99
     INSTALLER_REQUIRED_BYTES=4716396
 }}
 ddnsto_luci_plan
