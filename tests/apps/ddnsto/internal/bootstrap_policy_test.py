@@ -26,15 +26,18 @@ class SharedBootstrapContract(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIsNone(pattern.search(path.read_text()), path)
 
-    def test_all_direct_entries_use_platform_stable_channels(self):
+    def test_supported_entries_bootstrap_and_retired_windows_hands_off(self):
         shell = (APP / f"versions/{VERSION}/install.sh").read_text()
         windows = (APP / f"versions/{VERSION}/install.ps1").read_text(encoding="utf-8-sig")
         self.assertIn("bootstrap_zsetup_path", shell)
         self.assertNotIn("ddnsto_bootstrap_zsetup", shell)
         self.assertIn("ZSETUP_STABLE_PATH=zsetup/stable-macos", shell)
         self.assertIn("ZSETUP_STABLE_PATH=zsetup/stable", shell)
-        self.assertIn("Get-ZsetupBootstrap", windows)
-        self.assertIn("zsetup/stable-windows", windows)
+        self.assertNotIn("Get-ZsetupBootstrap", windows)
+        self.assertNotIn("zsetup/stable-windows", windows)
+        self.assertIn("MyGO GUI", windows)
+        self.assertIn("GUI_INSTALLER_OPENED", windows)
+        self.assertIn("Get-AuthenticodeSignature", windows)
 
     def test_declarative_policy_is_floor_plus_latest_channel(self):
         rules = json.loads((SOURCE / "install-rules.json").read_text())

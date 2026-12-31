@@ -17,7 +17,7 @@ class AgentGuideTest(unittest.TestCase):
         self.assertIn('https://run.ddnsto.com/install.md', text)
         self.assertNotIn('/ddnsto-install/', text)
         self.assertNotIn('installer.invalid', text)
-        for required in ['--env test', '-Environment test', '用户一次明确确认', 'Agent 沙箱', 'Windows',
+        for required in ['--env test', 'MyGO GUI', '用户一次明确确认', 'Agent 沙箱', 'Windows',
                          '不检查云端在线', '最多重试一次', '不得自动换绑',
                          '读取失败', '目前没有自动生成远程访问', '本地启动状态']:
             self.assertIn(required, text)
