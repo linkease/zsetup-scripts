@@ -1,263 +1,130 @@
-﻿param(
-    [Parameter(ValueFromRemainingArguments=$true)]
-    [string[]]$InstallerArguments
-)
+﻿param([string]$Token = '', [string]$TokenFile = '', [string]$Environment = 'production',
+      [string]$Version = '', [string]$Action = 'ensure', [switch]$Plan)
 $ErrorActionPreference = 'Stop'
-$AppId = 'ddnsto'
-$ConfigPrimaryUrls = @('https://dl.istoreos.com/binary/zsetup-scripts/apps/zsetup/config-windows.json', 'https://fw.d4ctech.com/binary/zsetup-scripts/apps/zsetup/config-windows.json', 'https://fw20.koolcenter.com/binary/zsetup-scripts/apps/zsetup/config-windows.json')
-$ConfigFallbackUrl = 'https://fw.koolcenter.com/binary/zsetup-scripts/apps/zsetup/config-windows.json'
-if ($AppId -eq 'ddnsto') {
-    [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
-    $OutputEncoding = [Console]::OutputEncoding
-    $ProgressPreference = 'SilentlyContinue'
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+
+function Get-DDNSTOGuiArchitecture {
+    if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw 'Windows is required' }
+    $architecture = $env:PROCESSOR_ARCHITEW6432
+    if (-not $architecture) { $architecture = $env:PROCESSOR_ARCHITECTURE }
+    switch ($architecture.ToUpperInvariant()) {
+        'AMD64' { return 'amd64' }
+        'ARM64' { return 'arm64' }
+        default { throw 'MyGO GUI仅支持Windows x64/ARM64。' }
+    }
 }
 
-# Shared first-dependency bootstrap. Business packages use canonical zsetup.
-# Kept separate from business functions and embedded by the entry generator.
-$script:BootstrapPrimaryBases = @('https://dl.istoreos.com/binary', 'https://fw.d4ctech.com/binary', 'https://fw20.koolcenter.com/binary')
-$script:BootstrapFallbackBase = 'https://fw.koolcenter.com/binary'
-if ($env:ZSETUP_BOOTSTRAP_BASES) {
-    $script:BootstrapPrimaryBases = @($env:ZSETUP_BOOTSTRAP_BASES -split '\s+' | Where-Object { $_ })
-    $script:BootstrapFallbackBase = ''
-}
-$script:BootstrapInsecureConfirmed = $false
-$script:BootstrapArtifact = 'zsetup-windows-i686.exe'
-
-function Get-BootstrapUri([string]$Base, [string]$Path, [string]$Scheme) {
-    $uri = [Uri]$Base
-    if (-not $uri.IsAbsoluteUri -or $uri.Scheme -ne 'https' -or $uri.UserInfo -or $uri.Query -or $uri.Fragment) {
-        throw 'zsetup: bootstrap bases must be HTTPS URLs without credentials, query or fragment'
-    }
-    $builder = [UriBuilder]::new($uri.AbsoluteUri.TrimEnd('/') + '/' + $Path)
-    $builder.Scheme = $Scheme
-    if ($uri.IsDefaultPort) { $builder.Port = -1 }
-    return $builder.Uri.AbsoluteUri
-}
-
-function Initialize-BootstrapTrust {
-    if ('LinkeaseBootstrapTrust' -as [type]) { return }
-    # A constant delegate runs without a PowerShell runspace on TLS worker threads.
-    # Extra roots apply only to this process/request, never to the machine store.
-    Add-Type -TypeDefinition @'
-using System;
-using System.IO;
-using System.Net.Security;
-using System.Security.Cryptography.X509Certificates;
-using System.Text.RegularExpressions;
-public static class LinkeaseBootstrapTrust {
-    private static X509Certificate2Collection roots = new X509Certificate2Collection();
-    public static readonly RemoteCertificateValidationCallback Callback = Validate;
-    public static void Clear() {
-        foreach (X509Certificate2 root in roots) root.Dispose();
-        roots.Clear();
-    }
-    public static void Configure(string path) {
-        Clear();
-        if (new FileInfo(path).Length > 131072) throw new IOException("CA file exceeds bootstrap bound");
-        string pem = File.ReadAllText(path);
-        foreach (Match m in Regex.Matches(pem, "-----BEGIN CERTIFICATE-----([\\s\\S]*?)-----END CERTIFICATE-----")) {
-            roots.Add(new X509Certificate2(Convert.FromBase64String(m.Groups[1].Value)));
-        }
-        if (roots.Count == 0) throw new IOException("CA file contains no certificate");
-    }
-    private static bool Validate(object sender, X509Certificate certificate, X509Chain supplied, SslPolicyErrors errors) {
-        if (certificate == null || (errors & (SslPolicyErrors.RemoteCertificateNameMismatch | SslPolicyErrors.RemoteCertificateNotAvailable)) != 0) return false;
-        if (errors == SslPolicyErrors.None) return true;
-        using (X509Certificate2 leaf = new X509Certificate2(certificate))
-        using (X509Chain chain = new X509Chain()) {
-            chain.ChainPolicy.ExtraStore.AddRange(roots);
-            chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
-            chain.ChainPolicy.VerificationFlags = X509VerificationFlags.AllowUnknownCertificateAuthority;
-            if (!chain.Build(leaf)) return false;
-            foreach (X509ChainStatus status in chain.ChainStatus) {
-                if ((status.Status & ~X509ChainStatusFlags.UntrustedRoot) != 0) return false;
+function Receive-DDNSTOGuiFile([string]$Url, [string]$Destination, [long]$Limit) {
+    # Normal TLS validation; manual HTTPS-only redirects and bounded streaming.
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $uri = [Uri]$Url
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    for ($redirect = 0; $redirect -le 3; $redirect++) {
+        if ($uri.Scheme -ne 'https' -or $uri.UserInfo) { throw 'Only credential-free HTTPS downloads are allowed' }
+        $request = [Net.HttpWebRequest]::Create($uri)
+        $request.AllowAutoRedirect = $false
+        $request.Timeout = 15000
+        $request.ReadWriteTimeout = 15000
+        $response = $request.GetResponse()
+        try {
+            $code = [int]$response.StatusCode
+            if ($code -in @(301,302,303,307,308)) {
+                if ($redirect -eq 3 -or -not $response.Headers['Location']) { throw 'Too many or invalid redirects' }
+                $uri = [Uri]::new($uri, $response.Headers['Location'])
+                continue
             }
-            if (chain.ChainElements.Count == 0) return false;
-            string thumbprint = chain.ChainElements[chain.ChainElements.Count - 1].Certificate.Thumbprint;
-            foreach (X509Certificate2 root in roots) if (root.Thumbprint == thumbprint) return true;
-            return false;
-        }
+            if ($code -ne 200 -or $response.ContentLength -gt $Limit) { throw 'Invalid or oversized download response' }
+            $inputStream = $response.GetResponseStream()
+            $outputStream = [IO.File]::Open($Destination, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+            try {
+                $buffer = New-Object byte[] 65536
+                [long]$total = 0
+                while (($count = $inputStream.Read($buffer,0,$buffer.Length)) -gt 0) {
+                    $total += $count
+                    if ($total -gt $Limit -or $watch.Elapsed.TotalSeconds -gt 600) { throw 'Download size or time limit exceeded' }
+                    $outputStream.Write($buffer,0,$count)
+                }
+                if ($total -eq 0) { throw 'Empty download' }
+            } finally { $outputStream.Dispose(); $inputStream.Dispose() }
+            return
+        } finally { $response.Dispose() }
     }
-}
-'@ -ErrorAction Stop
+    throw 'Download did not complete'
 }
 
-function Get-BootstrapFile([string]$Base, [string]$Path, [string]$Scheme, [string]$Destination, [long]$Limit) {
-    $uri = Get-BootstrapUri $Base $Path $Scheme
-    $previous = [Net.ServicePointManager]::ServerCertificateValidationCallback
+function New-DDNSTOGuiDirectory {
+    # Current user's private temp root; independent directory for each attempt.
+    $path = Join-Path ([IO.Path]::GetTempPath()) ('ddnsto-gui-' + [Guid]::NewGuid().ToString('N'))
+    $security = New-Object Security.AccessControl.DirectorySecurity
+    $security.SetAccessRuleProtection($true,$false)
+    $current = [Security.Principal.WindowsIdentity]::GetCurrent().User
+    foreach ($sid in @($current, [Security.Principal.SecurityIdentifier]::new('S-1-5-18'), [Security.Principal.SecurityIdentifier]::new('S-1-5-32-544'))) {
+        $rule = [Security.AccessControl.FileSystemAccessRule]::new($sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow')
+        $security.AddAccessRule($rule)
+    }
+    # .NET Framework creates the directory with its protected DACL, not afterwards.
+    [IO.Directory]::CreateDirectory($path,$security) | Out-Null
+    return $path
+}
+
+function Test-DDNSTOGuiSession {
+    return [Environment]::UserInteractive -and [Diagnostics.Process]::GetCurrentProcess().SessionId -ne 0
+}
+
+function Invoke-DDNSTOGuiInstall {
+    $directory = $null
+    $keep = $false
     try {
-        if ($env:ZSETUP_CA_FILE -and $Scheme -eq 'https') {
-            Initialize-BootstrapTrust
-            [LinkeaseBootstrapTrust]::Configure($env:ZSETUP_CA_FILE)
-            [Net.ServicePointManager]::ServerCertificateValidationCallback = [LinkeaseBootstrapTrust]::Callback
+        if ($Environment -ne 'production' -or $Version -or $Action -ne 'ensure') {
+            throw 'GUI稳定版不接受CLI版本、测试环境或服务管理动作；请使用已确认支持相应环境的GUI通道。'
         }
-        # Native PowerShell transport is only for the first dependency. OutFile
-        # streams bytes; installer packages never pass through this function.
-        Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $Destination -TimeoutSec 30 -MaximumRedirection 0 -ErrorAction Stop | Out-Null
-        $length = (Get-Item -LiteralPath $Destination -ErrorAction Stop).Length
-        if ($length -le 0 -or $length -gt $Limit) { throw 'bootstrap file exceeds size bound' }
-        return $true
+        $architecture = Get-DDNSTOGuiArchitecture
+        Write-Host "[1/4] MyGO GUI：Windows/$architecture，读取当前稳定版。"
+        Write-Host 'GUI使用自己的登录/扫码流程，不传递CLI Token，不停止或迁移已有CLI服务。'
+        if ($Plan) { Write-Host '计划：HTTPS下载 → SHA256/Authenticode/时间戳校验 → 打开安装向导 → 启动DDNSTO并登录。'; return 0 }
+        $directory = New-DDNSTOGuiDirectory
+        $base = 'https://fw.koolcenter.com/binary/ddnsto/gui'
+        $metadataPath = Join-Path $directory 'latest.json'
+        Receive-DDNSTOGuiFile "$base/latest.json" $metadataPath 65536
+        $metadata = Get-Content -Raw -LiteralPath $metadataPath | ConvertFrom-Json
+        $version = [string]$metadata.platforms.windows.version
+        if ($metadata.schema -ne 1 -or $version -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') { throw 'Invalid stable GUI metadata' }
+        $name = "ddnsto-$version-windows-$architecture-setup.exe"
+        if ([string]$metadata.platforms.windows.downloads.$architecture.exe -cne "$version/$name") { throw 'GUI download path does not match platform/version' }
+        $checksums = Join-Path $directory 'SHA256SUMS'
+        $installer = Join-Path $directory $name
+        Write-Host "[2/4] 正在下载MyGO GUI $version；请稍候。"
+        Receive-DDNSTOGuiFile "$base/$version/SHA256SUMS" $checksums 65536
+        Receive-DDNSTOGuiFile "$base/$version/$name" $installer 536870912
+        $hashes = @(foreach ($line in (Get-Content -LiteralPath $checksums)) {
+            if ($line -cmatch ('^([0-9a-f]{64})  ' + [Regex]::Escape($name) + '$')) { $Matches[1] }
+        })
+        if ($hashes.Count -ne 1 -or (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hashes[0]) { throw 'SHA256校验失败，未打开安装包。' }
+        Write-Host '[3/4] 正在验证Authenticode发布者签名及时间戳。'
+        $signature = Get-AuthenticodeSignature -LiteralPath $installer
+        # Reviewed stable publisher certificate. Certificate rotation needs a reviewed update.
+        if ($signature.Status -ne 'Valid' -or $null -eq $signature.SignerCertificate -or $null -eq $signature.TimeStamperCertificate -or
+            $signature.SignerCertificate.Thumbprint -ne 'CEAAFD77B7F5AC9A1091A860975A1F07140ABBD4') {
+            throw '签名、时间戳或发布者校验失败，未打开安装包。'
+        }
+        $keep = $true
+        if (Test-DDNSTOGuiSession) {
+            Start-Process -FilePath $installer -PassThru -ErrorAction Stop | Out-Null
+            Write-Host '[4/4] GUI_INSTALLER_OPENED：已打开安装向导。请按向导完成安装，随后启动DDNSTO。'
+        } else {
+            Write-Host '[4/4] GUI_DOWNLOADED：当前没有可用的交互桌面；请在目标电脑登录后双击以下已校验安装包，继续安装。'
+        }
+        Write-Host "安装包：$installer"
+        Write-Host '下一步：启动DDNSTO，按界面完成登录/扫码连接；确认GUI显示连接状态后再验收。'
+        Write-Host '此时仅完成下载校验/安装程序交接，不代表已安装或登录成功。安装完成后可删除本次临时安装包目录。'
+        return 0
     } catch {
-        Remove-Item -LiteralPath $Destination -Force -ErrorAction SilentlyContinue
-        return $false
+        [Console]::Error.WriteLine('MyGO GUI安装交接未完成：' + $_.Exception.Message)
+        if ($keep) { [Console]::Error.WriteLine('已校验安装包保留在：' + $directory + '；请手动打开或重试。') }
+        [Console]::Error.WriteLine('已有CLI服务和配置保持不变。可从https://web.ddnsto.com/继续手动下载。')
+        return 11
     } finally {
-        [Net.ServicePointManager]::ServerCertificateValidationCallback = $previous
-        if ('LinkeaseBootstrapTrust' -as [type]) { [LinkeaseBootstrapTrust]::Clear() }
+        if ($directory -and -not $keep) { Remove-Item -LiteralPath $directory -Recurse -Force -ErrorAction SilentlyContinue }
     }
 }
-
-function Confirm-BootstrapHttp {
-    if ($script:BootstrapInsecureConfirmed) { return }
-    [Console]::Error.WriteLine('zsetup: all HTTPS bootstrap sources failed; HTTP and its checksum metadata can be replaced by an attacker.')
-    if ($env:ZSETUP_CONFIRM_FILE) {
-        $file = Get-Item -LiteralPath $env:ZSETUP_CONFIRM_FILE -ErrorAction Stop
-        if ($file.Length -gt 1024) { throw 'zsetup: invalid confirmation file' }
-        $answer = ([IO.File]::ReadAllText($file.FullName) -split '\r?\n')[0]
-    } else {
-        if ([Console]::IsInputRedirected) { throw 'zsetup: HTTP bootstrap refused because no interactive confirmation is available' }
-        try { $answer = Read-Host 'Continue with insecure HTTP bootstrap? [y/N]' }
-        catch { throw 'zsetup: HTTP bootstrap refused because no interactive confirmation is available' }
-    }
-    if (@('y', 'Y', 'yes', 'YES') -cnotcontains $answer) { throw 'zsetup: insecure HTTP bootstrap declined' }
-    $script:BootstrapInsecureConfirmed = $true
-    [Console]::Error.WriteLine('zsetup: user accepted insecure HTTP bootstrap')
-}
-
-function Get-BootstrapBases { return @($script:BootstrapPrimaryBases) + @($script:BootstrapFallbackBase | Where-Object { $_ }) }
-
-function Get-BootstrapMetadata([string]$Scheme, [string]$Stable, [string]$Sums) {
-    foreach ($base in (Get-BootstrapBases)) {
-        if (-not (Get-BootstrapFile $base 'zsetup/stable-windows' $Scheme $Stable 128)) { continue }
-        $version = [IO.File]::ReadAllText($Stable).TrimEnd([char[]]"`r`n")
-        if ($version.Length -gt 64 -or $version -cnotmatch '^([0-9]+)\.([0-9]+)\.([0-9]+)([-+][A-Za-z0-9._+-]+)?$') { continue }
-        try { $compatible = [Version]::new([int]$Matches[1], [int]$Matches[2], [int]$Matches[3]) } catch { continue }
-        if ($compatible -lt [Version]'0.3.0') { continue }
-        if (-not (Get-BootstrapFile $base "zsetup/$version/SHA256SUMS" $Scheme $Sums 65536)) { continue }
-        $hashes = @()
-        foreach ($line in [IO.File]::ReadAllLines($Sums)) {
-            $fields = @($line -split '\s+' | Where-Object { $_ })
-            if ($fields.Count -eq 2 -and $fields[1].TrimStart('*') -ceq $script:BootstrapArtifact) { $hashes += $fields[0] }
-        }
-        if ($hashes.Count -ne 1 -or $hashes[0] -cnotmatch '^[0-9a-fA-F]{64}$') { continue }
-        return @{ Version = $version; Sha256 = $hashes[0] }
-    }
-    return $null
-}
-
-function Test-BootstrapBinary([string]$Binary, [string]$Version, [string]$Sha256) {
-    if (-not (Test-Path -LiteralPath $Binary -PathType Leaf)) { return $false }
-    if ((Get-FileHash -LiteralPath $Binary -Algorithm SHA256 -ErrorAction Stop).Hash -ine $Sha256) { return $false }
-    $stream = [IO.File]::OpenRead($Binary)
-    try {
-        if ($stream.Length -lt 64 -or $stream.Length -gt 16777216) { return $false }
-        $head = New-Object byte[] 64
-        if ($stream.Read($head, 0, 64) -ne 64 -or $head[0] -ne 77 -or $head[1] -ne 90) { return $false }
-        $offset = [BitConverter]::ToUInt32($head, 60)
-        if ($offset -gt 4096 -or $offset + 6 -gt $stream.Length) { return $false }
-        $stream.Position = $offset
-        $pe = New-Object byte[] 6
-        if ($stream.Read($pe, 0, 6) -ne 6 -or [BitConverter]::ToUInt32($pe, 0) -ne 17744 -or [BitConverter]::ToUInt16($pe, 4) -ne 332) { return $false }
-    } finally { $stream.Dispose() }
-    $out = $Binary + '.stdout-' + [Guid]::NewGuid().ToString('N')
-    $err = $out + '.stderr'
-    $child = $null
-    try {
-        $child = Start-Process -FilePath $Binary -ArgumentList '--version' -NoNewWindow -PassThru -RedirectStandardOutput $out -RedirectStandardError $err -ErrorAction Stop
-        $ownedHandle = $child.Handle # PS5.1 retains the exit code after a fast process exits.
-        if (-not $child.WaitForExit(5000)) { $child.Kill(); $child.WaitForExit(); return $false }
-        $child.WaitForExit()
-        if ($child.ExitCode -ne 0 -or (Get-Item -LiteralPath $out).Length -gt 128 -or (Get-Item -LiteralPath $err).Length -gt 0) { return $false }
-        return [IO.File]::ReadAllText($out).TrimEnd([char[]]"`r`n") -ceq "zsetup $Version"
-    } catch { return $false }
-    finally {
-        if ($null -ne $child) {
-            if (-not $child.HasExited) { $child.Kill(); $child.WaitForExit() }
-            $child.Dispose()
-        }
-        Remove-Item -LiteralPath $out, $err -Force -ErrorAction SilentlyContinue
-    }
-}
-
-function Get-ZsetupBootstrap {
-    $work = if ($env:ZSETUP_ROOT) { $env:ZSETUP_ROOT } else { Join-Path ([IO.Path]::GetTempPath()) 'zsetup' }
-    if (-not [IO.Path]::IsPathRooted($work)) { throw 'zsetup: ZSETUP_ROOT must be absolute' }
-    $state = Join-Path $work 'bootstrap'
-    New-Item -ItemType Directory -Path $state -Force -ErrorAction Stop | Out-Null
-    $id = [Guid]::NewGuid().ToString('N')
-    $stable = Join-Path $state ('.stable-' + $id)
-    $sums = Join-Path $state ('.SHA256SUMS-' + $id)
-    $candidate = $null
-    try {
-        $metadata = Get-BootstrapMetadata 'https' $stable $sums
-        if ($null -eq $metadata) {
-            Confirm-BootstrapHttp
-            $metadata = Get-BootstrapMetadata 'http' $stable $sums
-        }
-        if ($null -eq $metadata) { throw 'zsetup: no source returned valid bootstrap metadata' }
-        $rescue = Join-Path (Join-Path $work 'rescue') $metadata.Version
-        $target = Join-Path $rescue 'zsetup.exe'
-        $existing = @($env:ZSETUP_BIN, $target)
-        $system = Get-Command zsetup.exe -CommandType Application -ErrorAction SilentlyContinue
-        if ($system) { $existing += $system.Source }
-        foreach ($file in $existing) {
-            if ($file -and (Test-BootstrapBinary $file $metadata.Version $metadata.Sha256)) { return $file }
-        }
-        New-Item -ItemType Directory -Path $rescue -Force -ErrorAction Stop | Out-Null
-        $candidate = Join-Path $rescue ('.zsetup.candidate-' + $id + '.exe')
-        $downloaded = $false
-        foreach ($base in (Get-BootstrapBases)) {
-            if (Get-BootstrapFile $base "zsetup/$($metadata.Version)/$script:BootstrapArtifact" 'https' $candidate 16777216) { $downloaded = $true; break }
-        }
-        if (-not $downloaded) {
-            Confirm-BootstrapHttp
-            foreach ($base in (Get-BootstrapBases)) {
-                if (Get-BootstrapFile $base "zsetup/$($metadata.Version)/$script:BootstrapArtifact" 'http' $candidate 16777216) { $downloaded = $true; break }
-            }
-        }
-        if (-not $downloaded -or -not (Test-BootstrapBinary $candidate $metadata.Version $metadata.Sha256)) { throw 'zsetup: bootstrap checksum, architecture or complete version mismatch' }
-        if (Test-Path -LiteralPath $target) { [IO.File]::Replace($candidate, $target, [NullString]::Value) }
-        else { [IO.File]::Move($candidate, $target) }
-        return $target
-    } finally {
-        foreach ($file in @($stable, $sums, $candidate)) { if ($file) { Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue } }
-    }
-}
-
-
-$active = Get-ZsetupBootstrap
-$work = if ($env:ZSETUP_ROOT) { $env:ZSETUP_ROOT } else { Join-Path ([IO.Path]::GetTempPath()) 'zsetup' }
-$configDirectory = Join-Path $work 'zsetup-scripts'
-$config = Join-Path $configDirectory 'config-windows.json'
-$candidate = $config + '.candidate-' + [Guid]::NewGuid().ToString('N')
-New-Item -ItemType Directory -Path $configDirectory -Force -ErrorAction Stop | Out-Null
-try {
-    $downloadArguments = @('download', '--quiet', '-o', $candidate, '--max-bytes', '131072')
-    $downloadArguments += $ConfigPrimaryUrls
-    $downloadArguments += @('--fallback-url', $ConfigFallbackUrl)
-    & $active @downloadArguments
-    if ($LASTEXITCODE -ne 0) { throw "zsetup config download failed with exit code $LASTEXITCODE" }
-    Move-Item -LiteralPath $candidate -Destination $config -Force -ErrorAction Stop
-} finally {
-    Remove-Item -LiteralPath $candidate -Force -ErrorAction SilentlyContinue
-}
-$env:ZSETUP_CONFIG = $config
-if ($AppId -eq 'ddnsto') {
-    $index = Join-Path $configDirectory 'ddnsto-index-windows.json'
-    $candidate = $index + '.candidate-' + [Guid]::NewGuid().ToString('N')
-    try {
-        $arguments = @('download', '--quiet', '-o', $candidate, '--max-bytes', '131072')
-        $arguments += @($ConfigPrimaryUrls | ForEach-Object { $_ -replace '/config-windows.json$', '/ddnsto-index-windows.json' })
-        $arguments += @('--fallback-url', ($ConfigFallbackUrl -replace '/config-windows.json$', '/ddnsto-index-windows.json'))
-        & $active @arguments
-        if ($LASTEXITCODE -ne 0) { throw "DDNSTO native index download failed: $LASTEXITCODE" }
-        Move-Item -LiteralPath $candidate -Destination $index -Force -ErrorAction Stop
-    } finally {
-        Remove-Item -LiteralPath $candidate -Force -ErrorAction SilentlyContinue
-    }
-    $env:ZSETUP_SOURCE_BASES = $script:BootstrapPrimaryBases -join ' '
-    $env:ZSETUP_SOURCE_FALLBACK = $script:BootstrapFallbackBase
-    & $active install --index $index $AppId --foreground -- @InstallerArguments
-    exit $LASTEXITCODE
-}
-& $active install $AppId --foreground -- @InstallerArguments
-exit $LASTEXITCODE
+exit (Invoke-DDNSTOGuiInstall)

@@ -128,3 +128,7 @@ standard升级到4.2.9；移除历史Micro安装分支和4.2.8包摘要/空间�
 默认standard，空间不足时在验证tmpfs后尝试Zig4.2.9；原lite参数映射为Zig。
 CDN路径lite/4.2.9属于Zig，不表示继续安装Micro。
 核验及测试见 [发布记录](verification/2026-12-17-ddnsto-release-standard429.md)。
+
+## 0.4.15：桌面仅使用MyGO GUI
+
+Windows/macOS独立CLI及旧Windows GUI停止分发，用户已删除168对应产物。当前桌面标准入口自动下载当前稳定版MyGO GUI、验证SHA256及平台签名，然后打开安装程序并给出启动/登录步骤；无交互桌面时保留已校验包并显示路径，原生目录和兼容索引不再推荐桌面CLI；旧不可变脚本与维护源模板仅作历史保留，不承诺被删除产物可下载。桌面历史platform-releases字段仍用于生成保留的维护源码，不再进入当前安装器执行路径。Linux、OpenWrt、NAS、华硕产品推荐不变。详见[0.4.15记录](verification/2026-12-31-ddnsto-release-desktop-gui.md)。

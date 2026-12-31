@@ -16,16 +16,14 @@
     "platform_requirements": {
       "linux": ["systemd", "protected-installation-receipts", "jq-for-existing-account-check"],
       "openwrt": ["opkg-or-apk", "uci", "ubus", "jsonfilter"],
-      "macos": ["logged-in-user-launchd-domain"],
-      "synology": ["DSM-7", "administrator-sudo", "synopkg", "jq-1.5-or-newer", "protected-package-config", "ARM64-only-DS220j-compatibility-canary"],
-      "windows": ["administrator", "windows-x64"]
+      "synology": ["DSM-7", "administrator-sudo", "synopkg", "jq-1.5-or-newer", "protected-package-config", "ARM64-only-DS220j-compatibility-canary"]
     },
-    "unsupported_platforms": ["qnap", "unraid"],
+    "unsupported_platforms": ["qnap", "unraid", "macos", "windows"],
     "unsupported_methods": ["docker"],
     "native_device_acceptance": "pending"
   },
   "scope": "Declarative direct-entry capabilities; no core source or global catalog required. Executor availability is subject to local preflight, not production acceptance.",
-  "unsupported_platforms": ["qnap", "unraid"],
+  "unsupported_platforms": ["qnap", "unraid", "macos", "windows"],
   "unsupported_methods": [],
   "method_selection": "Only explicitly declared platform, architecture and method combinations are available; absence from unsupported lists does not imply support.",
   "platforms": {
@@ -61,28 +59,6 @@
       "client_versions": {"standard": "4.2.9", "lite": "4.2.9"},
       "min_zsetup": "0.5.0",
       "zsetup_channel": "linux-stable",
-      "native_canary_verified": false
-    },
-    "macos": {
-      "architectures": ["x86_64", "aarch64"],
-      "method": "native",
-      "actions": ["install", "update", "status", "start", "stop", "restart", "repair", "configure", "uninstall"],
-      "executors": ["launchd-user"],
-      "requirements": ["logged-in-user-launchd-domain"],
-      "client_versions": {"standard": "4.2.10"},
-      "min_zsetup": "0.5.0",
-      "zsetup_channel": "macos-stable",
-      "native_canary_verified": false
-    },
-    "windows": {
-      "architectures": ["x86_64"],
-      "method": "native",
-      "actions": ["install", "update", "status", "start", "stop", "restart", "repair", "configure", "uninstall"],
-      "executors": ["scheduled-task-system"],
-      "requirements": ["administrator", "windows-x64", "i686-bootstrap-execution"],
-      "client_versions": {"standard": "4.2.10"},
-      "min_zsetup": "0.5.0",
-      "zsetup_channel": "windows-stable",
       "native_canary_verified": false
     },
     "synology": {

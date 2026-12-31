@@ -31,12 +31,6 @@ def compose(root: Path, app: Path) -> str:
         shared(root, name)
         for name in ("install-service.sh", "install-package.sh", "install-privilege.sh")
     )
-    common = (
-        '#!/bin/sh\nDDNSTO_INSTALLER_VERSION=' + json.loads((app / 'app.json').read_text())['version'] + '\nif [ "$(uname -s)" = Darwin ]; then\n(\n'
-        + (source / "install-macos.sh").read_text().rstrip()
-        + '\n)\nexit "$?"\nfi\n\n'
-        + common
-    )
     business = "".join(
         (source / name).read_text().rstrip() + "\n\n"
         for name in ("portable-files.sh", "managed-cli.sh", "managed-service.sh", "business.sh")
@@ -90,7 +84,7 @@ bootstrap_and_run() {
     content += (source / "main.sh").read_text()
     if len(content.encode()) > 1048576:
         raise ValueError("DDNSTO standalone installer exceeds file budget")
-    return floor + '\n' + content
+    return '#!/bin/sh\n' + (source / 'desktop-handoff.sh').read_text() + '\n' + floor + '\n' + content
 
 
 def install_output(path: Path, content: bytes, *, mode: int, check: bool, label: str) -> None:
@@ -121,10 +115,7 @@ def generate(root: Path = ROOT, apps: Path | None = None, check: bool = False) -
     install_output(shell_output, compose(root, app).encode(), mode=0o755,
                    check=check, label="POSIX version installer")
     windows_output = version_root / "install.ps1"
-    bridge = (root / 'sources/ddnsto/native-bridge.ps1.in').read_text()
-    bridge = bridge.replace('@@MINIMUM@@', manifest['min_zsetup']).replace(
-        '@@PAYLOAD@@', (root / 'sources/ddnsto/install.ps1').read_text(encoding='utf-8-sig'))
-    bridge = bridge.replace('@@INSTALLER_VERSION@@', manifest['version'])
+    bridge = (root / 'sources/ddnsto/desktop-handoff.ps1').read_text()
     install_output(windows_output, bridge.encode('utf-8-sig'),
                    mode=0o644, check=check, label="Windows version installer")
     subprocess.run(["sh", "-n", str(shell_output)], check=True)

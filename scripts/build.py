@@ -231,11 +231,13 @@ def posix_entry(root: Path, application: Application, *, distribution_url=None):
     if application.id == 'ddnsto':
         # Parse the complete entry before executing anything when fed by curl.
         # Child processes must never consume the shell's script stream.
-        return '#!/bin/sh\nddnsto_entry_main() {\n' + template.split('\n', 1)[1] + '\n}\nddnsto_entry_main "$@" </dev/null\n'
+        return '#!/bin/sh\nddnsto_entry_main() {\n' + (root / 'sources/ddnsto/desktop-handoff.sh').read_text() + '\n' + template.split('\n', 1)[1] + '\n}\nddnsto_entry_main "$@" </dev/null\n'
     return template
 
 
 def powershell_entry(root: Path, application: Application, *, distribution_url=None):
+    if application.id == "ddnsto":
+        return (root / "sources/ddnsto/desktop-handoff.ps1").read_text().encode("utf-8-sig")
     template = (root / "templates/install.ps1.in").read_text()
     bootstrap = (root / "lib/bootstrap.ps1").read_text().strip() + "\n"
     primary_urls, fallback_url = config_urls(application.directory.parent, windows=True)
@@ -416,7 +418,7 @@ def generate_config(apps: Path, applications, *, check: bool, windows=False, dis
     # coordinator uses legacy ABI 0.1.0. No independent product/version table:
     # derive selectors, URLs and digests from the same canonical records.
     ddnsto_records = [record for record in records if record['application'] == 'ddnsto']
-    if ddnsto_records:
+    if ddnsto_records or any(app.id == "ddnsto" for app in applications):
         entries = []
         for record in ddnsto_records:
             group = next(g for g in base['source_groups'] if g['id'] == record['source_group'])

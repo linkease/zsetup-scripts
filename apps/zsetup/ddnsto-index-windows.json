@@ -1,20 +1,4 @@
 {
   "schema_version": 1,
-  "entries": [
-    {
-      "application": "ddnsto",
-      "os": "windows",
-      "package_manager": "*",
-      "arch": "x86_64",
-      "sha256": "04b52706ebcb7fa015a6c1d7029a2ae192ab1c9c412980b45a1406d44608578c",
-      "background": false,
-      "min_version": "0.1.0",
-      "urls": [
-        "https://dl.istoreos.com/binary/zsetup-scripts/apps/ddnsto/versions/0.4.14/install.ps1",
-        "https://fw.d4ctech.com/binary/zsetup-scripts/apps/ddnsto/versions/0.4.14/install.ps1",
-        "https://fw20.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.4.14/install.ps1"
-      ],
-      "fallback_url": "https://fw.koolcenter.com/binary/zsetup-scripts/apps/ddnsto/versions/0.4.14/install.ps1"
-    }
-  ]
+  "entries": []
 }

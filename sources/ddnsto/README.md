@@ -1,3 +1,5 @@
+> 2026-12-31：0.4.15起，Windows/macOS桌面入口自动下载、校验并打开MyGO GUI安装程序，独立CLI已停止分发；退出0只表示安装程序交接，不表示已安装/登录。下文桌面CLI行为是历史说明，不属于当前入口能力。见仓库docs/verification/2026-12-31-ddnsto-release-desktop-gui.md。
+
 # DDNSTO
 
 当前部署模型见仓库 `docs/ddnsto-install-deployment.md`，
